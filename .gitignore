@@ -16,7 +16,9 @@ vendor
 !core/assets/vendor
 
 # Ignore configuration files that may contain sensitive information.
+sites/*/settings.php
 sites/*/settings.local.php
+sites/*/settings.ddev.php
 sites/*/services*.yml
 
 # Ignore Drupal-generated and user-uploaded files.
