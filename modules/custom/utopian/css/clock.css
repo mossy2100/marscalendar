@@ -9,6 +9,14 @@
   text-align: center;
 }
 
+.utopian-clock__dial {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 1;
+  margin: 5px auto;
+}
+
 .utopian-clock__datetime {
   font-weight: bold;
   font-variant-numeric: tabular-nums;
