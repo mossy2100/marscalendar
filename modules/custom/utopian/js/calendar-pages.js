@@ -17,9 +17,15 @@
    * Format a Unix timestamp as a UTC date and time, to the minute.
    *
    * @param {number} timestamp
+   *   Unix timestamp in milliseconds.
    * @return {string}
+   *   The date and time, as YYYY-MM-DD hh:mm UTC.
    */
-  const formatUtc = (timestamp) => new Date(Math.round(timestamp / 60000) * 60000).toISOString().slice(0, 16).replace('T', ' ');
+  const formatUtc = (timestamp) =>
+    new Date(Math.round(timestamp / 60000) * 60000)
+      .toISOString()
+      .slice(0, 16)
+      .replace('T', ' ');
 
   /**
    * Group the events by the mir their dates fall in, in date order.
@@ -27,6 +33,7 @@
    * @param {object} data
    *   The parsed data file.
    * @return {Map<number, object[]>}
+   *   The events for each mir, keyed by mir number, each list in date order.
    */
   const eventsByMir = (data) => {
     const byMir = new Map();
@@ -62,7 +69,8 @@
     input.min = String(first);
     input.max = String(last);
 
-    const cell = (month, sol) => pages.querySelector(`td[data-month="${month}"][data-sol="${sol}"]`);
+    const cell = (month, sol) =>
+      pages.querySelector(`td[data-month="${month}"][data-sol="${sol}"]`);
     const intercalary = cell(INTERCALARY.month, INTERCALARY.sol);
     let highlighted = [];
 
@@ -81,8 +89,19 @@
       intercalary.classList.toggle('intercalary', isLong);
 
       // The Gregorian dates the mir spans.
-      const start = U.utopianToTimestamp({ mir, month: 1, solOfMonth: 1, mils: 0 });
-      const end = U.utopianToTimestamp({ mir: mir + 1, month: 1, solOfMonth: 1, mils: 0 }) - 1;
+      const start = U.utopianToTimestamp({
+        mir,
+        month: 1,
+        solOfMonth: 1,
+        mils: 0,
+      });
+      const end =
+        U.utopianToTimestamp({
+          mir: mir + 1,
+          month: 1,
+          solOfMonth: 1,
+          mils: 0,
+        }) - 1;
       span.textContent = `${formatUtc(start).slice(0, 10)} to ${formatUtc(end).slice(0, 10)}`;
 
       // Highlight the events, and list them in the table.
@@ -95,7 +114,9 @@
         const time = `MT${U.formatMarsTime(dt.mils)}`;
         const td = cell(dt.month, dt.solOfMonth);
         td.classList.add('special-sol', className);
-        td.title = td.title ? `${td.title}\n${label}, ${time}` : `${label}, ${time}`;
+        td.title = td.title
+          ? `${td.title}\n${label}, ${time}`
+          : `${label}, ${time}`;
         highlighted.push(td);
 
         const row = tbody.insertRow();
@@ -125,11 +146,18 @@
       show(Number.isNaN(mir) ? U.currentMir() : clamp(mir));
     });
     form.querySelectorAll('[data-step]').forEach((button) => {
-      button.addEventListener('click', () => show(clamp(parseInt(input.value, 10) + Number(button.dataset.step))));
+      button.addEventListener('click', () =>
+        show(clamp(parseInt(input.value, 10) + Number(button.dataset.step))),
+      );
     });
-    form.querySelector('[data-current]').addEventListener('click', () => show(U.currentMir()));
+    form
+      .querySelector('[data-current]')
+      .addEventListener('click', () => show(U.currentMir()));
 
-    const requested = parseInt(new URLSearchParams(window.location.search).get('mir'), 10);
+    const requested = parseInt(
+      new URLSearchParams(window.location.search).get('mir'),
+      10,
+    );
     show(Number.isNaN(requested) ? U.currentMir() : clamp(requested));
     form.hidden = false;
   };
@@ -141,11 +169,13 @@
    */
   Drupal.behaviors.utopianCalendarPages = {
     attach(context) {
-      once('utopian-calendar-pages', '.utopian-mir-selector', context).forEach((form) => {
-        fetch(dataUrl)
-          .then((response) => response.json())
-          .then((data) => setUp(form.parentElement, data));
-      });
+      once('utopian-calendar-pages', '.utopian-mir-selector', context).forEach(
+        (form) => {
+          fetch(dataUrl)
+            .then((response) => response.json())
+            .then((data) => setUp(form.parentElement, data));
+        },
+      );
     },
   };
 })(Drupal, drupalSettings, once);

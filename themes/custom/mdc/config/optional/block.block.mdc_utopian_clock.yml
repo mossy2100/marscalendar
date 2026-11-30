@@ -16,4 +16,4 @@ settings:
   label: 'Current datetime on Mars'
   label_display: visible
   provider: utopian
-visibility: {  }
+visibility: {}

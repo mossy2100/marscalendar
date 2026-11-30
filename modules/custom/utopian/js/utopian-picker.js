@@ -16,15 +16,20 @@
   const MS_PER_SOL = U.MS_PER_ZODE * 10;
 
   // flatpickr's default month arrows.
-  const PREV_ARROW = '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17"><g></g><path d="M5.207 8.471l7.146 7.147-0.707 0.707-7.853-7.854 7.854-7.853 0.707 0.707-7.147 7.146z"></path></svg>';
-  const NEXT_ARROW = '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17"><g></g><path d="M13.207 8.472l-7.854 7.854-0.707-0.707 7.146-7.146-7.146-7.148 0.707-0.707 7.854 7.854z"></path></svg>';
+  const PREV_ARROW =
+    '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17"><g></g><path d="M5.207 8.471l7.146 7.147-0.707 0.707-7.853-7.854 7.854-7.853 0.707 0.707-7.147 7.146z"></path></svg>';
+  const NEXT_ARROW =
+    '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17"><g></g><path d="M13.207 8.472l-7.854 7.854-0.707-0.707 7.146-7.146-7.146-7.148 0.707-0.707 7.854 7.854z"></path></svg>';
 
   /**
    * Create an element with a class name.
    *
    * @param {string} tag
+   *   The tag name, e.g. 'div'.
    * @param {string} className
+   *   The class name, or '' for none.
    * @return {HTMLElement}
+   *   The new element.
    */
   const el = (tag, className = '') => {
     const element = document.createElement(tag);
@@ -36,28 +41,36 @@
    * Compare two Utopian dates (mir, month and sol of the month), ignoring the time.
    *
    * @param {object} a
+   *   The first date.
    * @param {object} b
+   *   The second date.
    * @return {number}
    *   Negative if a is earlier, positive if a is later, 0 if the same date.
    */
-  const compareDates = (a, b) => (a.mir - b.mir) || (a.month - b.month) || (a.solOfMonth - b.solOfMonth);
+  const compareDates = (a, b) =>
+    a.mir - b.mir || a.month - b.month || a.solOfMonth - b.solOfMonth;
 
   /**
    * Compare two Utopian datetimes.
    *
    * @param {object} a
+   *   The first datetime.
    * @param {object} b
+   *   The second datetime.
    * @return {number}
+   *   Negative if a is earlier, positive if a is later, 0 if they're the same.
    */
-  const compare = (a, b) => compareDates(a, b) || (a.mils - b.mils);
+  const compare = (a, b) => compareDates(a, b) || a.mils - b.mils;
 
   /**
    * Format a Utopian datetime for the input, without a time zone offset.
    *
    * @param {object} dt
+   *   The datetime, with mir, month, solOfMonth and mils.
    * @return {string}
+   *   The formatted datetime, e.g. M222/02/13 674.762.
    */
-  const formatValue = (dt) => U.formatUtopian({ ...dt, timeZone: 0 });
+  const formatValue = (dt) => U.formatUtopian({ ...dt, timeZone: 0 }, false);
 
   /**
    * Build a flatpickr number input: a text box with up and down arrows.
@@ -67,6 +80,7 @@
    * @param {string} label
    *   The accessible name of the input.
    * @return {{wrapper: HTMLElement, input: HTMLInputElement, up: HTMLElement, down: HTMLElement}}
+   *   The wrapper element, the text box, and the up and down arrows.
    */
   const numInput = (className, label) => {
     const wrapper = el('div', 'numInputWrapper');
@@ -88,6 +102,7 @@
      * @param {HTMLInputElement} input
      *   The text input holding the datetime, in the form M{mir}/{month}/{sol} {mil}.{mic}.
      * @param {object} options
+     *   The picker options.
      * @param {function(object)} options.onChange
      *   Called with the new datetime (mir, month, solOfMonth and mils) when the user changes it.
      */
@@ -109,10 +124,16 @@
      * Build the calendar's markup, using flatpickr's classes.
      */
     build() {
-      const calendar = el('div', 'flatpickr-calendar animate hasTime utopian-picker');
+      const calendar = el(
+        'div',
+        'flatpickr-calendar animate hasTime utopian-picker',
+      );
       calendar.tabIndex = -1;
       calendar.setAttribute('role', 'dialog');
-      calendar.setAttribute('aria-label', Drupal.t('Choose a Utopian date and time'));
+      calendar.setAttribute(
+        'aria-label',
+        Drupal.t('Choose a Utopian date and time'),
+      );
 
       // Month navigation, month menu and mir box.
       const months = el('div', 'flatpickr-months');
@@ -130,8 +151,11 @@
       this.monthSelect = el('select', 'flatpickr-monthDropdown-months');
       this.monthSelect.setAttribute('aria-label', Drupal.t('Month'));
       for (let m = 1; m <= U.MONTHS_PER_MIR; m++) {
-        this.monthSelect.add(new Option(U.utopianMonthName(m), String(m), false, false));
-        this.monthSelect.options[m - 1].className = 'flatpickr-monthDropdown-month';
+        this.monthSelect.add(
+          new Option(U.utopianMonthName(m), String(m), false, false),
+        );
+        this.monthSelect.options[m - 1].className =
+          'flatpickr-monthDropdown-month';
       }
       this.mir = numInput('cur-year', Drupal.t('Mir'));
       current.append(this.monthSelect, this.mir.wrapper);
@@ -193,11 +217,9 @@
           event.preventDefault();
           this.applyTyped();
           this.close();
-        }
-        else if (event.key === 'Escape') {
+        } else if (event.key === 'Escape') {
           this.close();
-        }
-        else if (event.key === 'ArrowDown' && this.isOpen) {
+        } else if (event.key === 'ArrowDown' && this.isOpen) {
           event.preventDefault();
           this.focusDay();
         }
@@ -205,7 +227,11 @@
 
       // Close when clicking outside the input and the calendar.
       document.addEventListener('mousedown', (event) => {
-        if (this.isOpen && !this.calendar.contains(event.target) && event.target !== this.input) {
+        if (
+          this.isOpen &&
+          !this.calendar.contains(event.target) &&
+          event.target !== this.input
+        ) {
           this.close();
         }
       });
@@ -226,23 +252,38 @@
         }
       };
       this.mir.input.addEventListener('change', setMir);
-      this.mir.input.addEventListener('keyup', (event) => event.key === 'Enter' && setMir());
+      this.mir.input.addEventListener(
+        'keyup',
+        (event) => event.key === 'Enter' && setMir(),
+      );
       this.mir.up.addEventListener('click', () => this.changeMir(1));
       this.mir.down.addEventListener('click', () => this.changeMir(-1));
 
       // Choosing a sol.
       this.dayContainer.addEventListener('click', (event) => {
         const day = event.target.closest('.flatpickr-day');
-        if (day && !day.classList.contains('flatpickr-disabled') && !day.classList.contains('hidden')) {
+        if (
+          day &&
+          !day.classList.contains('flatpickr-disabled') &&
+          !day.classList.contains('hidden')
+        ) {
           this.selectSol(parseInt(day.dataset.sol, 10));
         }
       });
-      this.dayContainer.addEventListener('keydown', (event) => this.onGridKey(event));
+      this.dayContainer.addEventListener('keydown', (event) =>
+        this.onGridKey(event),
+      );
 
       // Time of sol.
       const setTime = () => {
-        const mils = Math.min(Math.max(parseInt(this.mils.input.value, 10) || 0, 0), 999);
-        const micro = Math.min(Math.max(parseInt(this.micro.input.value, 10) || 0, 0), 999);
+        const mils = Math.min(
+          Math.max(parseInt(this.mils.input.value, 10) || 0, 0),
+          999,
+        );
+        const micro = Math.min(
+          Math.max(parseInt(this.micro.input.value, 10) || 0, 0),
+          999,
+        );
         this.commit({ ...this.value, mils: mils + micro / 1000 });
       };
       this.mils.input.addEventListener('change', setTime);
@@ -267,7 +308,12 @@
      *   The datetime: mir, month, solOfMonth and mils.
      */
     setValue(dt) {
-      this.value = { mir: dt.mir, month: dt.month, solOfMonth: dt.solOfMonth, mils: dt.mils };
+      this.value = {
+        mir: dt.mir,
+        month: dt.month,
+        solOfMonth: dt.solOfMonth,
+        mils: dt.mils,
+      };
       this.view = { mir: dt.mir, month: dt.month };
       this.input.value = formatValue(this.value);
       this.render();
@@ -277,7 +323,9 @@
      * Set the earliest and latest datetimes that can be chosen.
      *
      * @param {object|null} min
+     *   The earliest datetime that can be chosen, or null for no limit.
      * @param {object|null} max
+     *   The latest datetime that can be chosen, or null for no limit.
      */
     setLimits(min, max) {
       this.min = min;
@@ -291,6 +339,7 @@
      * Set the date to highlight as today.
      *
      * @param {object} dt
+     *   Today's date, with mir, month and solOfMonth.
      */
     setToday(dt) {
       this.today = dt;
@@ -329,7 +378,10 @@
       const below = window.innerHeight - rect.bottom;
       const showAbove = below < height + 4 && rect.top > height + 4;
       const top = showAbove ? rect.top - height - 2 : rect.bottom + 2;
-      const left = Math.max(4, Math.min(rect.left, document.documentElement.clientWidth - width - 4));
+      const left = Math.max(
+        4,
+        Math.min(rect.left, document.documentElement.clientWidth - width - 4),
+      );
       this.calendar.style.top = `${top + window.scrollY}px`;
       this.calendar.style.left = `${left + window.scrollX}px`;
       this.calendar.classList.toggle('arrowTop', !showAbove);
@@ -341,7 +393,9 @@
      * Keep a mir within the limits.
      *
      * @param {number} mir
+     *   The mir.
      * @return {number}
+     *   The mir, moved to the nearest limit if it was outside them.
      */
     clampMir(mir) {
       let result = mir;
@@ -358,7 +412,9 @@
      * Keep a datetime within the limits.
      *
      * @param {object} dt
+     *   The datetime.
      * @return {object}
+     *   The datetime, or a copy of the nearest limit if it was outside them.
      */
     clamp(dt) {
       if (this.min && compare(dt, this.min) < 0) {
@@ -374,10 +430,15 @@
      * Check if a date is outside the limits.
      *
      * @param {object} date
+     *   The date, with mir, month and solOfMonth.
      * @return {boolean}
+     *   True if the date is before the earliest or after the latest allowed date.
      */
     isDisabled(date) {
-      return Boolean((this.min && compareDates(date, this.min) < 0) || (this.max && compareDates(date, this.max) > 0));
+      return Boolean(
+        (this.min && compareDates(date, this.min) < 0) ||
+        (this.max && compareDates(date, this.max) > 0),
+      );
     }
 
     /**
@@ -391,13 +452,18 @@
       month += delta;
       if (month < 1) {
         month = U.MONTHS_PER_MIR;
-        mir--;
-      }
-      else if (month > U.MONTHS_PER_MIR) {
+        mir -= 1;
+      } else if (month > U.MONTHS_PER_MIR) {
         month = 1;
-        mir++;
+        mir += 1;
       }
-      if (this.isDisabled({ mir, month, solOfMonth: delta < 0 ? U.solsInMonth(mir, month) : 1 })) {
+      if (
+        this.isDisabled({
+          mir,
+          month,
+          solOfMonth: delta < 0 ? U.solsInMonth(mir, month) : 1,
+        })
+      ) {
         return;
       }
       this.view = { mir, month };
@@ -419,9 +485,15 @@
      * Choose a sol in the month being shown, keeping the time of sol.
      *
      * @param {number} sol
+     *   The sol of the month (1..28).
      */
     selectSol(sol) {
-      this.commit({ ...this.value, mir: this.view.mir, month: this.view.month, solOfMonth: sol });
+      this.commit({
+        ...this.value,
+        mir: this.view.mir,
+        month: this.view.month,
+        solOfMonth: sol,
+      });
       this.focusDay();
     }
 
@@ -429,6 +501,7 @@
      * Step the time of sol by a number of microsols, wrapping within the sol.
      *
      * @param {number} microsols
+     *   The number of microsols to step by. Negative steps back.
      */
     stepTime(microsols) {
       const total = Math.round(this.value.mils * 1000) + microsols;
@@ -440,6 +513,7 @@
      * Apply a new datetime chosen by the user, and report it.
      *
      * @param {object} dt
+     *   The datetime, with mir, month, solOfMonth and mils.
      */
     commit(dt) {
       this.setValue(this.clamp(dt));
@@ -453,8 +527,7 @@
       const dt = U.parseUtopian(this.input.value);
       if (dt) {
         this.commit(dt);
-      }
-      else {
+      } else {
         this.input.value = formatValue(this.value);
       }
     }
@@ -463,14 +536,21 @@
      * Move the keyboard focus to a sol, or to the selected or first available sol.
      *
      * @param {number} [sol]
+     *   The sol of the month (1..28). If omitted, the selected sol, or the first available sol if none is selected.
      */
     focusDay(sol) {
       const target = sol
         ? this.days[sol - 1]
-        : this.dayContainer.querySelector('.flatpickr-day.selected:not(.hidden)')
-          || this.dayContainer.querySelector('.flatpickr-day:not(.hidden):not(.flatpickr-disabled)');
+        : this.dayContainer.querySelector(
+            '.flatpickr-day.selected:not(.hidden)',
+          ) ||
+          this.dayContainer.querySelector(
+            '.flatpickr-day:not(.hidden):not(.flatpickr-disabled)',
+          );
       if (target) {
-        this.days.forEach((day) => { day.tabIndex = -1; });
+        this.days.forEach((day) => {
+          day.tabIndex = -1;
+        });
         target.tabIndex = 0;
         target.focus();
       }
@@ -483,6 +563,7 @@
      * chooses the focused sol.
      *
      * @param {KeyboardEvent} event
+     *   The keydown event.
      */
     onGridKey(event) {
       const day = event.target.closest('.flatpickr-day');
@@ -490,35 +571,46 @@
         return;
       }
       const sol = parseInt(day.dataset.sol, 10);
-      const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -SOLS_PER_WEEK, ArrowDown: SOLS_PER_WEEK };
+      const steps = {
+        ArrowLeft: -1,
+        ArrowRight: 1,
+        ArrowUp: -SOLS_PER_WEEK,
+        ArrowDown: SOLS_PER_WEEK,
+      };
 
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         if (!day.classList.contains('flatpickr-disabled')) {
           this.selectSol(sol);
         }
-      }
-      else if (event.key in steps) {
+      } else if (event.key in steps) {
         event.preventDefault();
         // Step by sols through real dates, so the focus can cross into the next or previous month.
-        const start = U.utopianToTimestamp({ mir: this.view.mir, month: this.view.month, solOfMonth: sol, mils: 500 });
-        const target = U.timestampToUtopian(start + steps[event.key] * MS_PER_SOL);
+        const start = U.utopianToTimestamp({
+          mir: this.view.mir,
+          month: this.view.month,
+          solOfMonth: sol,
+          mils: 500,
+        });
+        const target = U.timestampToUtopian(
+          start + steps[event.key] * MS_PER_SOL,
+        );
         if (!this.isDisabled(target)) {
           this.view = { mir: target.mir, month: target.month };
           this.render();
           this.focusDay(target.solOfMonth);
         }
-      }
-      else if (event.key === 'PageUp' || event.key === 'PageDown') {
+      } else if (event.key === 'PageUp' || event.key === 'PageDown') {
         event.preventDefault();
         const delta = event.key === 'PageUp' ? -1 : 1;
         if (event.shiftKey) {
           this.changeMir(delta);
-        }
-        else {
+        } else {
           this.changeMonth(delta);
         }
-        this.focusDay(Math.min(sol, U.solsInMonth(this.view.mir, this.view.month)));
+        this.focusDay(
+          Math.min(sol, U.solsInMonth(this.view.mir, this.view.month)),
+        );
       }
     }
 
@@ -530,10 +622,12 @@
      */
     sizeMonthSelect() {
       const style = window.getComputedStyle(this.monthSelect);
-      const context = (this.canvas ||= document.createElement('canvas')).getContext('2d');
+      const context = (this.canvas ||=
+        document.createElement('canvas')).getContext('2d');
       context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const text = this.monthSelect.options[this.monthSelect.selectedIndex].text;
-      const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const { text } = this.monthSelect.options[this.monthSelect.selectedIndex];
+      const padding =
+        parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
       // Room for the menu's arrow.
       this.monthSelect.style.width = `${Math.ceil(context.measureText(text).width + padding + 26)}px`;
     }
@@ -544,19 +638,38 @@
     render() {
       const { mir, month } = this.view;
       this.monthSelect.value = String(month);
-      for (const option of this.monthSelect.options) {
+      Array.from(this.monthSelect.options).forEach((option) => {
         const m = parseInt(option.value, 10);
-        option.disabled = this.isDisabled({ mir, month: m, solOfMonth: U.solsInMonth(mir, m) })
-          && this.isDisabled({ mir, month: m, solOfMonth: 1 });
-      }
+        option.disabled =
+          this.isDisabled({
+            mir,
+            month: m,
+            solOfMonth: U.solsInMonth(mir, m),
+          }) && this.isDisabled({ mir, month: m, solOfMonth: 1 });
+      });
       this.mir.input.value = String(mir);
       this.sizeMonthSelect();
 
       const solsInMonth = U.solsInMonth(mir, month);
-      const prevMonth = month === 1 ? { mir: mir - 1, month: U.MONTHS_PER_MIR } : { mir, month: month - 1 };
-      const nextMonth = month === U.MONTHS_PER_MIR ? { mir: mir + 1, month: 1 } : { mir, month: month + 1 };
-      this.prev.classList.toggle('flatpickr-disabled', this.isDisabled({ ...prevMonth, solOfMonth: U.solsInMonth(prevMonth.mir, prevMonth.month) }));
-      this.next.classList.toggle('flatpickr-disabled', this.isDisabled({ ...nextMonth, solOfMonth: 1 }));
+      const prevMonth =
+        month === 1
+          ? { mir: mir - 1, month: U.MONTHS_PER_MIR }
+          : { mir, month: month - 1 };
+      const nextMonth =
+        month === U.MONTHS_PER_MIR
+          ? { mir: mir + 1, month: 1 }
+          : { mir, month: month + 1 };
+      this.prev.classList.toggle(
+        'flatpickr-disabled',
+        this.isDisabled({
+          ...prevMonth,
+          solOfMonth: U.solsInMonth(prevMonth.mir, prevMonth.month),
+        }),
+      );
+      this.next.classList.toggle(
+        'flatpickr-disabled',
+        this.isDisabled({ ...nextMonth, solOfMonth: 1 }),
+      );
 
       const monthName = U.utopianMonthName(month);
       this.days.forEach((day, index) => {
@@ -565,27 +678,45 @@
         const exists = sol <= solsInMonth;
         day.textContent = exists ? String(sol) : '';
         day.classList.toggle('hidden', !exists);
-        day.classList.toggle('selected', exists && compareDates(date, this.value) === 0);
-        day.classList.toggle('today', exists && Boolean(this.today) && compareDates(date, this.today) === 0);
-        day.classList.toggle('flatpickr-disabled', exists && this.isDisabled(date));
+        day.classList.toggle(
+          'selected',
+          exists && compareDates(date, this.value) === 0,
+        );
+        day.classList.toggle(
+          'today',
+          exists && Boolean(this.today) && compareDates(date, this.today) === 0,
+        );
+        day.classList.toggle(
+          'flatpickr-disabled',
+          exists && this.isDisabled(date),
+        );
         if (exists) {
-          day.setAttribute('aria-label', `${U.utopianSolName(((sol - 1) % SOLS_PER_WEEK) + 1)}, ${monthName} ${sol}, M${mir}`);
-          day.setAttribute('aria-selected', String(day.classList.contains('selected')));
-        }
-        else {
+          day.setAttribute(
+            'aria-label',
+            `${U.utopianSolName(((sol - 1) % SOLS_PER_WEEK) + 1)}, ${monthName} ${sol}, M${mir}`,
+          );
+          day.setAttribute(
+            'aria-selected',
+            String(day.classList.contains('selected')),
+          );
+        } else {
           day.removeAttribute('aria-label');
           day.removeAttribute('aria-selected');
         }
         if (day.classList.contains('today')) {
           day.setAttribute('aria-current', 'date');
-        }
-        else {
+        } else {
           day.removeAttribute('aria-current');
         }
         day.tabIndex = -1;
       });
-      const focusable = this.dayContainer.querySelector('.flatpickr-day.selected:not(.hidden)')
-        || this.dayContainer.querySelector('.flatpickr-day:not(.hidden):not(.flatpickr-disabled)');
+      const focusable =
+        this.dayContainer.querySelector(
+          '.flatpickr-day.selected:not(.hidden)',
+        ) ||
+        this.dayContainer.querySelector(
+          '.flatpickr-day:not(.hidden):not(.flatpickr-disabled)',
+        );
       if (focusable) {
         focusable.tabIndex = 0;
       }

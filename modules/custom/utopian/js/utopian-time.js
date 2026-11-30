@@ -41,10 +41,15 @@
    *
    * Generated from the 1st of each month in 2000.
    */
-  const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+  const monthFormat = new Intl.DateTimeFormat('en', {
+    month: 'long',
+    timeZone: 'UTC',
+  });
   const GREGORIAN_MONTH_NAMES = [
     undefined,
-    ...Array.from({ length: 12 }, (_, i) => monthFormat.format(Date.UTC(2000, i, 1))),
+    ...Array.from({ length: 12 }, (_, i) =>
+      monthFormat.format(Date.UTC(2000, i, 1)),
+    ),
   ];
 
   /**
@@ -52,10 +57,15 @@
    *
    * Generated from 1..7 January 2024, which ran Monday..Sunday.
    */
-  const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' });
+  const dayFormat = new Intl.DateTimeFormat('en', {
+    weekday: 'long',
+    timeZone: 'UTC',
+  });
   const GREGORIAN_DAY_NAMES = [
     undefined,
-    ...Array.from({ length: 7 }, (_, i) => dayFormat.format(Date.UTC(2024, 0, i + 1))),
+    ...Array.from({ length: 7 }, (_, i) =>
+      dayFormat.format(Date.UTC(2024, 0, i + 1)),
+    ),
   ];
 
   /**
@@ -69,7 +79,8 @@
    *
    * Supplied by UtopianCalendar via drupalSettings, so the names are defined only once.
    */
-  const { monthNames: UTOPIAN_MONTH_NAMES, solNames: UTOPIAN_SOL_NAMES } = drupalSettings.utopian;
+  const { monthNames: UTOPIAN_MONTH_NAMES, solNames: UTOPIAN_SOL_NAMES } =
+    drupalSettings.utopian;
 
   // ---------------------------------------------------------------------------
   // Number and string helpers.
@@ -78,8 +89,11 @@
    * Integer division, rounding towards negative infinity.
    *
    * @param {number} x
+   *   The dividend.
    * @param {number} y
+   *   The divisor.
    * @return {number}
+   *   The quotient, rounded down.
    */
   const div = (x, y) => Math.floor(x / y);
 
@@ -87,8 +101,11 @@
    * Modulo that returns a result with the same sign as the divisor.
    *
    * @param {number} x
+   *   The dividend.
    * @param {number} y
+   *   The divisor.
    * @return {number}
+   *   The remainder, from 0 up to (but not including) y.
    */
   const mod = (x, y) => x - div(x, y) * y;
 
@@ -96,8 +113,11 @@
    * Pad an integer with leading zeros to a minimum number of digits.
    *
    * @param {number} x
+   *   The integer.
    * @param {number} digits
+   *   The minimum number of digits.
    * @return {string}
+   *   The padded integer.
    */
   const padDigits = (x, digits) =>
     `${x < 0 ? '-' : ''}${String(Math.abs(x)).padStart(digits, '0')}`;
@@ -106,7 +126,9 @@
    * Get the English ordinal suffix for an integer ('st', 'nd', 'rd' or 'th').
    *
    * @param {number} n
+   *   The integer.
    * @return {string}
+   *   The suffix.
    */
   const ordinalSuffix = (n) => ORDINAL_SUFFIXES[ORDINAL_RULES.select(n)];
 
@@ -114,8 +136,11 @@
    * Clamp an integer parsed from a string to a range, defaulting to the minimum.
    *
    * @param {string|undefined} value
+   *   The string to parse, or undefined.
    * @param {number} max
+   *   The maximum allowed value. The minimum is 0.
    * @return {number}
+   *   The parsed integer, clamped to 0..max, or 0 if the string isn't a number.
    */
   const parseClamped = (value, max) => {
     const n = parseInt(value, 10);
@@ -132,7 +157,9 @@
    * Check if a Gregorian year is a leap year.
    *
    * @param {number} year
+   *   The Gregorian year.
    * @return {boolean}
+   *   True if the year is a leap year.
    */
   const isLeapYear = (year) => {
     const y = Math.floor(year);
@@ -143,9 +170,11 @@
    * Get the number of days in a Gregorian month.
    *
    * @param {number} year
+   *   The Gregorian year.
    * @param {number} month
    *   The month (1..12).
    * @return {number}
+   *   The number of days (28..31).
    */
   const daysInMonth = (year, month) => {
     if (month === 2) {
@@ -160,6 +189,7 @@
    * @param {number} month
    *   The month (1..12).
    * @return {string}
+   *   The English month name, e.g. 'January'.
    */
   const gregorianMonthName = (month) => GREGORIAN_MONTH_NAMES[month];
 
@@ -169,6 +199,7 @@
    * @param {number} dayOfWeek
    *   The ISO 8601 day of the week (1..7).
    * @return {string}
+   *   The English day name, e.g. 'Monday'.
    */
   const gregorianDayName = (dayOfWeek) => GREGORIAN_DAY_NAMES[dayOfWeek];
 
@@ -178,10 +209,13 @@
    * Date.UTC() maps years 0..99 to 1900..1999, so set the full year explicitly.
    *
    * @param {number} year
+   *   The Gregorian year.
    * @param {number} monthIndex
    *   The zero-based month (0..11).
    * @param {number} day
+   *   The day of the month (1..31).
    * @return {number}
+   *   Unix timestamp in milliseconds.
    */
   const utcMidnight = (year, monthIndex, day) => {
     const dt = new Date(0);
@@ -193,6 +227,7 @@
    * Get the date and time parts of a Date, in UTC or local time.
    *
    * @param {Date} date
+   *   The date.
    * @param {boolean} utc
    *   TRUE to use the UTC date and time, FALSE to use the local date and time.
    * @return {object}
@@ -213,7 +248,10 @@
       minute: get('Minutes'),
       second: get('Seconds'),
       dayOfWeek: get('Day') || 7,
-      dayOfYear: (utcMidnight(year, month - 1, day) - utcMidnight(year, 0, 1)) / MS_PER_DAY + 1,
+      dayOfYear:
+        (utcMidnight(year, month - 1, day) - utcMidnight(year, 0, 1)) /
+          MS_PER_DAY +
+        1,
     };
   };
 
@@ -221,9 +259,13 @@
    * Format a time as HH:mm:ss.
    *
    * @param {number} hour
+   *   The hour (0..23).
    * @param {number} minute
+   *   The minute (0..59).
    * @param {number} second
+   *   The second (0..59).
    * @return {string}
+   *   The time, with each part padded to two digits.
    */
   const formatHms = (hour, minute, second) =>
     `${padDigits(hour, 2)}:${padDigits(minute, 2)}:${padDigits(second, 2)}`;
@@ -234,7 +276,9 @@
    * Missing or invalid parts become 0, and out-of-range parts are clamped.
    *
    * @param {string} time
+   *   The time as entered, e.g. '9:5'.
    * @return {string}
+   *   The normalised time, e.g. '09:05:00'.
    */
   const formatEarthTime = (time) => {
     const parts = String(time).split(':');
@@ -254,7 +298,9 @@
    * Odd mirs are long. Even mirs are long if divisible by 10, except those divisible by 100 but not by 1000.
    *
    * @param {number} mir
+   *   The mir.
    * @return {boolean}
+   *   True if the mir has 669 sols, false if it has 668.
    */
   const isLongMir = (mir) =>
     mir % 2 !== 0 || mir % 1000 === 0 || (mir % 100 !== 0 && mir % 10 === 0);
@@ -263,30 +309,39 @@
    * Get the number of sols in a mir.
    *
    * @param {number} mir
+   *   The mir.
    * @return {number}
+   *   The number of sols (668 or 669).
    */
-  const solsInMir = (mir) => (isLongMir(mir) ? SOLS_PER_LONG_MIR : SOLS_PER_SHORT_MIR);
+  const solsInMir = (mir) =>
+    isLongMir(mir) ? SOLS_PER_LONG_MIR : SOLS_PER_SHORT_MIR;
 
   /**
    * Get the number of sols in a month.
    *
    * @param {number} mir
+   *   The mir.
    * @param {number} month
    *   The month (1..24).
    * @return {number}
+   *   The number of sols (27 or 28).
    */
   const solsInMonth = (mir, month) => {
     if (month === MONTHS_PER_MIR) {
       return isLongMir(mir) ? SOLS_PER_LONG_MONTH : SOLS_PER_SHORT_MONTH;
     }
-    return month % MONTHS_PER_QUARTER === 0 ? SOLS_PER_SHORT_MONTH : SOLS_PER_LONG_MONTH;
+    return month % MONTHS_PER_QUARTER === 0
+      ? SOLS_PER_SHORT_MONTH
+      : SOLS_PER_LONG_MONTH;
   };
 
   /**
    * Count the sols in mirs 1..mir. Mir 0 is not counted.
    *
    * @param {number} mir
+   *   The last mir to count.
    * @return {number}
+   *   The total number of sols.
    */
   const solsInMirs = (mir) =>
     mir * SOLS_PER_SHORT_MIR +
@@ -303,6 +358,7 @@
    * @param {number} solOfMonth
    *   The sol of the month (1..28).
    * @return {number}
+   *   The sol of the mir.
    */
   const solOfMir = (month, solOfMonth) => {
     const q = Math.floor((month - 1) / MONTHS_PER_QUARTER);
@@ -316,6 +372,7 @@
    * @param {number} month
    *   The month (1..24).
    * @return {string}
+   *   The month name, e.g. 'Phoenix'.
    */
   const utopianMonthName = (month) => UTOPIAN_MONTH_NAMES[month];
 
@@ -325,6 +382,7 @@
    * @param {number} solOfWeek
    *   The sol of the week (1..7).
    * @return {string}
+   *   The sol name, e.g. 'Lunasol'.
    */
   const utopianSolName = (solOfWeek) => UTOPIAN_SOL_NAMES[solOfWeek];
 
@@ -332,10 +390,15 @@
    * Build a complete Utopian datetime object from its parts.
    *
    * @param {number} mir
+   *   The mir.
    * @param {number} month
+   *   The month (1..24).
    * @param {number} solOfMonth
+   *   The sol of the month (1..28).
    * @param {number} mils
+   *   The time of sol, in mils (0..1000).
    * @param {number} timeZone
+   *   The Mars time zone (-5..5), in zodes from MTC.
    * @return {object}
    *   The datetime, with mir, month, solOfMonth, mils and timeZone, plus the derived monthName, solOfWeek, solName and
    *   solOfMir.
@@ -385,12 +448,12 @@
       rem -= SOLS_PER_LONG_MIR + solsInMirs(mirs - 1);
     }
     while (rem < 0) {
-      mir--;
+      mir -= 1;
       rem += solsInMir(mir);
     }
     while (rem >= solsInMir(mir)) {
       rem -= solsInMir(mir);
-      mir++;
+      mir += 1;
     }
 
     // Quarter (0..3).
@@ -419,6 +482,7 @@
    * Get the current mir, in MTC.
    *
    * @return {number}
+   *   The mir.
    */
   const currentMir = () => timestampToUtopian(Date.now()).mir;
 
@@ -437,15 +501,16 @@
     let sols = 0;
     if (mir > 0) {
       sols = SOLS_PER_LONG_MIR + solsInMirs(mir - 1);
-    }
-    else if (mir < 0) {
+    } else if (mir < 0) {
       sols = -solsInMirs(-mir);
     }
 
     // Sols in the months before this one.
     const n = month - 1;
     const q = Math.floor(n / MONTHS_PER_QUARTER);
-    sols += q * SOLS_PER_SHORT_QUARTER + (n - q * MONTHS_PER_QUARTER) * SOLS_PER_LONG_MONTH;
+    sols +=
+      q * SOLS_PER_SHORT_QUARTER +
+      (n - q * MONTHS_PER_QUARTER) * SOLS_PER_LONG_MONTH;
 
     // Sols in this month before this one, then the time of sol.
     sols += solOfMonth - 1;
@@ -463,7 +528,9 @@
    * Invalid or negative input gives 000.000, and input past the end of the sol gives 999.999.
    *
    * @param {number|string} mils
+   *   The time of sol, in mils.
    * @return {string}
+   *   The time, with three digits before and after the decimal point.
    */
   const formatMarsTime = (mils) => {
     const value = typeof mils === 'string' ? parseFloat(mils) : mils;
@@ -475,29 +542,37 @@
   };
 
   /**
-   * Format a Mars time zone as its offset from MTC in millisols, e.g. +300, -500 or +000.
+   * Format a Mars time zone as its offset from MTC in zodes, e.g. +3, -5 or +0.
    *
    * @param {number} timeZone
    *   The Mars time zone (-5..5), in zodes from MTC.
    * @return {string}
+   *   The signed offset, in zodes.
    */
   const formatTimeZoneOffset = (timeZone) =>
-    `${timeZone < 0 ? '-' : '+'}${padDigits(Math.abs(timeZone) * 100, 3)}`;
+    `${timeZone < 0 ? '-' : '+'}${Math.abs(timeZone)}`;
 
   /**
-   * Format a Utopian datetime as M{mir}/{month}/{sol} {time}, e.g. M215/03/14 512.345.
+   * Format a Utopian datetime as M{mir}/{month}/{sol} {time} {offset}, e.g. M215/03/14 512.345 +3.
    *
-   * Outside MTC, the time zone offset follows the time, e.g. M215/03/14 512.345+300.
+   * The offset is always shown, including +0 for MTC, unless it's turned off. The converter's picker turns it off,
+   * because parseUtopian() doesn't accept an offset and the converter has its own time zone menu.
    *
    * @see https://marscalendar.com/notation
    *
    * @param {object} dtMars
+   *   The datetime, with mir, month, solOfMonth, mils and timeZone.
+   * @param {boolean} [withOffset=true]
+   *   False to leave out the time zone offset, e.g. M215/03/14 512.345.
    * @return {string}
+   *   The formatted datetime.
    */
-  const formatUtopian = (dtMars) => {
+  const formatUtopian = (dtMars, withOffset = true) => {
     const date = `M${dtMars.mir}/${padDigits(dtMars.month, 2)}/${padDigits(dtMars.solOfMonth, 2)}`;
-    const offset = dtMars.timeZone ? formatTimeZoneOffset(dtMars.timeZone) : '';
-    return `${date} ${formatMarsTime(dtMars.mils)}${offset}`;
+    const time = `${date} ${formatMarsTime(dtMars.mils)}`;
+    return withOffset
+      ? `${time} ${formatTimeZoneOffset(dtMars.timeZone)}`
+      : time;
   };
 
   /**
@@ -507,21 +582,34 @@
    * The time can be given to the millisol or microsol, and defaults to the start of the sol.
    *
    * @param {string} text
+   *   The text to parse.
    * @return {object|null}
    *   The datetime, with mir, month, solOfMonth and mils, or NULL if the text isn't a valid Utopian datetime.
    */
   const parseUtopian = (text) => {
-    const match = /^\s*M?(-?\d+)\/(\d{1,2})\/(\d{1,2})(?:(?:\s+|T)(\d{1,3})(?:\.(\d{1,3}))?)?\s*$/i.exec(String(text));
+    const match =
+      /^\s*M?(-?\d+)\/(\d{1,2})\/(\d{1,2})(?:(?:\s+|T)(\d{1,3})(?:\.(\d{1,3}))?)?\s*$/i.exec(
+        String(text),
+      );
     if (!match) {
       return null;
     }
     const mir = parseInt(match[1], 10);
     const month = parseInt(match[2], 10);
     const solOfMonth = parseInt(match[3], 10);
-    if (month < 1 || month > MONTHS_PER_MIR || solOfMonth < 1 || solOfMonth > solsInMonth(mir, month)) {
+    if (
+      month < 1 ||
+      month > MONTHS_PER_MIR ||
+      solOfMonth < 1 ||
+      solOfMonth > solsInMonth(mir, month)
+    ) {
       return null;
     }
-    const mils = match[4] === undefined ? 0 : parseInt(match[4], 10) + (match[5] ? parseInt(match[5].padEnd(3, '0'), 10) / 1000 : 0);
+    const mils =
+      match[4] === undefined
+        ? 0
+        : parseInt(match[4], 10) +
+          (match[5] ? parseInt(match[5].padEnd(3, '0'), 10) / 1000 : 0);
     return { mir, month, solOfMonth, mils };
   };
 

@@ -17,4 +17,4 @@ settings:
   provider: search
   label_display: '0'
   page_id: ''
-visibility: {  }
+visibility: {}

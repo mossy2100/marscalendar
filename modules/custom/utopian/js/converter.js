@@ -28,11 +28,16 @@
    * Used instead of flatpickr's own formatter, which can't show years after 9999.
    *
    * @param {Date} date
+   *   The wall-clock datetime.
    * @return {string}
+   *   The formatted datetime.
    */
   const formatEarth = (date) =>
-    `${U.padDigits(date.getFullYear(), 4)}-${U.padDigits(date.getMonth() + 1, 2)}-${U.padDigits(date.getDate(), 2)} `
-    + U.formatHms(date.getHours(), date.getMinutes(), date.getSeconds());
+    `${U.padDigits(date.getFullYear(), 4)}-${U.padDigits(date.getMonth() + 1, 2)}-${U.padDigits(date.getDate(), 2)} ${U.formatHms(
+      date.getHours(),
+      date.getMinutes(),
+      date.getSeconds(),
+    )}`;
 
   /**
    * Parse a Gregorian wall-clock datetime typed as YYYY-MM-DD, optionally followed by hh:mm or hh:mm:ss.
@@ -40,15 +45,30 @@
    * Used instead of flatpickr's own parser, which only accepts four-digit years.
    *
    * @param {string} text
+   *   The typed text.
    * @return {Date|undefined}
+   *   The wall-clock datetime, or undefined if the text isn't a valid datetime.
    */
   const parseEarth = (text) => {
-    const match = /^\s*(\d{1,6})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2})(?::(\d{1,2}))?(?::(\d{1,2}))?)?\s*$/.exec(String(text));
+    const match =
+      /^\s*(\d{1,6})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2})(?::(\d{1,2}))?(?::(\d{1,2}))?)?\s*$/.exec(
+        String(text),
+      );
     if (!match) {
       return undefined;
     }
-    const [year, month, day, hour, minute, second] = match.slice(1).map((part) => parseInt(part || '0', 10));
-    if (month < 1 || month > 12 || day < 1 || day > U.daysInMonth(year, month) || hour > 23 || minute > 59 || second > 59) {
+    const [year, month, day, hour, minute, second] = match
+      .slice(1)
+      .map((part) => parseInt(part || '0', 10));
+    if (
+      month < 1 ||
+      month > 12 ||
+      day < 1 ||
+      day > U.daysInMonth(year, month) ||
+      hour > 23 ||
+      minute > 59 ||
+      second > 59
+    ) {
       return undefined;
     }
     // Set the full year separately so that years 0..99 aren't mapped to 1900..1999.
@@ -57,6 +77,17 @@
     date.setHours(hour, minute, second, 0);
     return date;
   };
+
+  /**
+   * Keep a moment within the limits.
+   *
+   * @param {number} timestamp
+   *   The moment, as a Unix timestamp in milliseconds.
+   * @return {number}
+   *   The moment, moved to the nearest limit if it was outside them.
+   */
+  const clampTimestamp = (timestamp) =>
+    Math.min(Math.max(timestamp, MIN_TIMESTAMP), MAX_TIMESTAMP);
 
   /**
    * A datetime converter bound to one converter element.
@@ -98,21 +129,27 @@
         // Typed dates outside the limits are moved to the nearest limit, rather than rejected.
         parseDate: (text) => {
           const date = parseEarth(text);
-          return date && this.instantToEarth(this.clamp(this.earthToInstant(date)));
+          return (
+            date &&
+            this.instantToEarth(clampTimestamp(this.earthToInstant(date)))
+          );
         },
         // Invalid text is replaced by the previous datetime.
         errorHandler: () => {},
         onChange: (dates) => {
           if (dates.length) {
             this.setInstant(this.earthToInstant(dates[0]), 'earth');
-          }
-          else {
+          } else {
             this.show();
           }
         },
       });
       this.marsPicker = new Drupal.UtopianPicker(this.mars.input, {
-        onChange: (dt) => this.setInstant(U.utopianToTimestamp({ ...dt, timeZone: this.marsTimeZone() }), 'mars'),
+        onChange: (dt) =>
+          this.setInstant(
+            U.utopianToTimestamp({ ...dt, timeZone: this.marsTimeZone() }),
+            'mars',
+          ),
       });
 
       // The Now button beside each picker sets both sides to now.
@@ -141,6 +178,7 @@
      * Check if the Gregorian side is in UTC rather than local time.
      *
      * @return {boolean}
+     *   True if the Gregorian side is in UTC, false if it's in local time.
      */
     isUtc() {
       return this.earth.timeZone.value === 'utc';
@@ -150,6 +188,7 @@
      * Get the selected Mars time zone.
      *
      * @return {number}
+     *   The Mars time zone (-5..5), in zodes from MTC.
      */
     marsTimeZone() {
       return parseInt(this.mars.timeZone.value, 10) || 0;
@@ -161,7 +200,9 @@
      * flatpickr always works in local time, so in UTC mode the UTC date and time are copied into a local Date.
      *
      * @param {number} timestamp
+     *   The moment, as a Unix timestamp in milliseconds.
      * @return {Date}
+     *   The wall-clock Date for flatpickr.
      */
     instantToEarth(timestamp) {
       const date = new Date(timestamp);
@@ -169,8 +210,17 @@
         return date;
       }
       const wallClock = new Date(0);
-      wallClock.setFullYear(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-      wallClock.setHours(date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), 0);
+      wallClock.setFullYear(
+        date.getUTCFullYear(),
+        date.getUTCMonth(),
+        date.getUTCDate(),
+      );
+      wallClock.setHours(
+        date.getUTCHours(),
+        date.getUTCMinutes(),
+        date.getUTCSeconds(),
+        0,
+      );
       return wallClock;
     }
 
@@ -178,37 +228,39 @@
      * Convert a wall-clock Date from flatpickr to a moment, in the selected Earth time zone.
      *
      * @param {Date} wallClock
+     *   The wall-clock Date from flatpickr.
      * @return {number}
+     *   The moment, as a Unix timestamp in milliseconds.
      */
     earthToInstant(wallClock) {
       if (!this.isUtc()) {
         return wallClock.valueOf();
       }
       const date = new Date(0);
-      date.setUTCFullYear(wallClock.getFullYear(), wallClock.getMonth(), wallClock.getDate());
-      date.setUTCHours(wallClock.getHours(), wallClock.getMinutes(), wallClock.getSeconds(), 0);
+      date.setUTCFullYear(
+        wallClock.getFullYear(),
+        wallClock.getMonth(),
+        wallClock.getDate(),
+      );
+      date.setUTCHours(
+        wallClock.getHours(),
+        wallClock.getMinutes(),
+        wallClock.getSeconds(),
+        0,
+      );
       return date.valueOf();
-    }
-
-    /**
-     * Keep a moment within the limits.
-     *
-     * @param {number} timestamp
-     * @return {number}
-     */
-    clamp(timestamp) {
-      return Math.min(Math.max(timestamp, MIN_TIMESTAMP), MAX_TIMESTAMP);
     }
 
     /**
      * Change the moment shown, keeping it within the limits.
      *
      * @param {number} timestamp
+     *   The new moment, as a Unix timestamp in milliseconds.
      * @param {string} source
      *   The side the change came from ('earth' or 'mars'), which doesn't need redrawing unless the moment was clamped.
      */
     setInstant(timestamp, source) {
-      const clamped = this.clamp(timestamp);
+      const clamped = clampTimestamp(timestamp);
       this.instant = clamped;
       this.show(clamped === timestamp ? source : null);
     }
@@ -235,7 +287,10 @@
       // Utopian.
       const timeZone = this.marsTimeZone();
       const dtMars = U.timestampToUtopian(this.instant, timeZone);
-      this.marsPicker.setLimits(U.timestampToUtopian(MIN_TIMESTAMP, timeZone), U.timestampToUtopian(MAX_TIMESTAMP, timeZone));
+      this.marsPicker.setLimits(
+        U.timestampToUtopian(MIN_TIMESTAMP, timeZone),
+        U.timestampToUtopian(MAX_TIMESTAMP, timeZone),
+      );
       this.marsPicker.setToday(U.timestampToUtopian(Date.now(), timeZone));
       if (skip !== 'mars') {
         this.marsPicker.setValue(dtMars);
@@ -254,7 +309,9 @@
    */
   Drupal.behaviors.utopianConverter = {
     attach(context) {
-      once('utopian-converter', '.utopian-converter', context).forEach((root) => new Converter(root));
+      once('utopian-converter', '.utopian-converter', context).forEach(
+        (root) => new Converter(root),
+      );
     },
   };
 })(Drupal, once, flatpickr);

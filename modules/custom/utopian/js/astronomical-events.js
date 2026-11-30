@@ -24,7 +24,11 @@
    */
   Drupal.behaviors.utopianAstronomicalEvents = {
     attach(context) {
-      once('utopian-astronomical-events', '.utopian-astronomical-events', context).forEach((box) => {
+      once(
+        'utopian-astronomical-events',
+        '.utopian-astronomical-events',
+        context,
+      ).forEach((box) => {
         const mir = Drupal.utopian.currentMir();
         const row = box.querySelector(`tr[data-mir="${mir}"]`);
         if (!row) {
