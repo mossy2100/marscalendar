@@ -3,17 +3,17 @@
  * @file
  * Page layout for the MDC theme.
  *
- * A full-width header, then three columns (left sidebar, content, right
- * sidebar) on a starfield with Mars behind, then the footer. On narrow screens
- * the columns stack in the same order.
+ * A full-width header, then two columns (sidebar and content) on a starfield
+ * with Mars behind, then the footer. On narrow screens the columns stack in the
+ * same order.
  *
  * Regions:
  * - page.header: The site banner and slogan.
  * - page.highlighted: Items above the content.
  * - page.help: Dynamic help text, mostly for admin pages.
  * - page.content: The main content of the current page.
- * - page.sidebar_first: The calendar menu, search and Mars clock.
- * - page.sidebar_second: Contact and promotional blocks.
+ * - page.sidebar_first: The calendar menu, search, Mars clock, contact and
+ *   promotional blocks.
  * - page.footer: The copyright notice.
  *
  * @see template_preprocess_page()
@@ -22,9 +22,7 @@
 {%
   set content_classes = [
     'mdc-content',
-    page.sidebar_first and page.sidebar_second ? 'col-lg-6',
-    (page.sidebar_first or page.sidebar_second) and not (page.sidebar_first and page.sidebar_second) ? 'col-lg-9',
-    not page.sidebar_first and not page.sidebar_second ? 'col-12',
+    page.sidebar_first ? 'col-lg-9' : 'col-12',
   ]
 %}
 <div class="mdc-background">
@@ -51,12 +49,6 @@
         {{ page.help }}
         {{ page.content }}
       </main>
-
-      {% if page.sidebar_second %}
-        <aside class="col-lg-3 mdc-sidebar mdc-sidebar--second" role="complementary">
-          {{ page.sidebar_second }}
-        </aside>
-      {% endif %}
     </div>
 
     {% if page.footer %}

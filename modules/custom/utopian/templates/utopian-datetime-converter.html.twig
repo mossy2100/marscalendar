@@ -12,37 +12,21 @@
 <p>On this page you can convert between Terran (Gregorian) and Martian (Utopian) datetimes. Find out when your birthday
   is on Mars!</p>
 
-<div class="utopian-converter">
-  <p>
-    <button type="button" class="btn btn-primary utopian-converter__reset" data-utopian="reset">Reset to now</button>
-  </p>
+<p>Click a date to choose it from a calendar, or type it in. Dates can be from the start of the Gregorian calendar, 15
+  October 1582, which is M-15/24/01 275.235 in MTC.</p>
 
-  <form class="utopian-converter__form">
+<div class="utopian-converter">
+  <form class="utopian-converter__form" autocomplete="off">
     <div class="utopian-panel utopian-panel--earth">
       <h3>Gregorian</h3>
-      <div class="utopian-converter__fields">
-        <div class="utopian-converter__part">
-          <label for="utopian-year">Year</label>
-          <input id="utopian-year" class="earth-date form-control utopian-converter__year" data-utopian="year"
-            inputmode="numeric">
-        </div>
-        <div class="utopian-converter__separator" aria-hidden="true">-</div>
-        <div class="utopian-converter__part">
-          <label for="utopian-earth-month">Month</label>
-          <select id="utopian-earth-month" class="earth-date form-select" data-utopian="earth-month"></select>
-        </div>
-        <div class="utopian-converter__separator" aria-hidden="true">-</div>
-        <div class="utopian-converter__part">
-          <label for="utopian-day">Day</label>
-          <select id="utopian-day" class="earth-date form-select" data-utopian="day"></select>
-        </div>
-        <div class="utopian-converter__separator" aria-hidden="true">T</div>
-        <div class="utopian-converter__part">
-          <label for="utopian-earth-time">Time</label>
-          <input id="utopian-earth-time" class="earth-date form-control utopian-converter__time"
-            data-utopian="earth-time">
-        </div>
-      </div>
+      <p class="utopian-converter__field">
+        <label for="utopian-earth-datetime">Date and time</label>
+        <span class="input-group input-group-sm utopian-converter__input-group">
+          <input id="utopian-earth-datetime" class="form-control utopian-converter__datetime" data-utopian="earth-datetime"
+            placeholder="YYYY-MM-DD hh:mm:ss">
+          <button type="button" class="btn btn-secondary" data-utopian="now" title="Set both sides to now">Now</button>
+        </span>
+      </p>
       <p>
         <label for="utopian-earth-time-zone">Time zone:</label>
         <select id="utopian-earth-time-zone" class="form-select" data-utopian="earth-time-zone">
@@ -58,30 +42,14 @@
 
     <div class="utopian-panel utopian-panel--mars">
       <h3>Utopian</h3>
-      <div class="utopian-converter__fields">
-        <div class="utopian-converter__separator" aria-hidden="true">M</div>
-        <div class="utopian-converter__part">
-          <label for="utopian-mir">Mir</label>
-          <input id="utopian-mir" class="mars-date form-control utopian-converter__year" data-utopian="mir"
-            inputmode="numeric">
-        </div>
-        <div class="utopian-converter__separator" aria-hidden="true">/</div>
-        <div class="utopian-converter__part">
-          <label for="utopian-mars-month">Month</label>
-          <select id="utopian-mars-month" class="mars-date form-select" data-utopian="mars-month"></select>
-        </div>
-        <div class="utopian-converter__separator" aria-hidden="true">/</div>
-        <div class="utopian-converter__part">
-          <label for="utopian-sol">Sol</label>
-          <select id="utopian-sol" class="mars-date form-select" data-utopian="sol"></select>
-        </div>
-        <div class="utopian-converter__separator" aria-hidden="true">T</div>
-        <div class="utopian-converter__part">
-          <label for="utopian-mars-time">Time</label>
-          <input id="utopian-mars-time" class="mars-date form-control utopian-converter__time"
-            data-utopian="mars-time">
-        </div>
-      </div>
+      <p class="utopian-converter__field">
+        <label for="utopian-mars-datetime">Date and time</label>
+        <span class="input-group input-group-sm utopian-converter__input-group">
+          <input id="utopian-mars-datetime" class="form-control utopian-converter__datetime" data-utopian="mars-datetime"
+            placeholder="M{mir}/{month}/{sol} {mil}.{mic}">
+          <button type="button" class="btn btn-secondary" data-utopian="now" title="Set both sides to now">Now</button>
+        </span>
+      </p>
       <p>
         <label for="utopian-mars-time-zone">Time zone:</label>
         <select id="utopian-mars-time-zone" class="form-select" data-utopian="mars-time-zone">

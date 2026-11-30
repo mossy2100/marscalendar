@@ -14,9 +14,8 @@
   --utopian-winter-border: #80bfff;
   --utopian-aphelion: #c9abff;
   --utopian-perihelion: #ffd2ff;
-  --utopian-intercalary: #ddd;
   --utopian-empty: #eee;
-  --utopian-weekend: #c00;
+  --utopian-weekend: #800;
 }
 
 .utopian-calendar-pages {
@@ -141,6 +140,39 @@
   background-color: var(--utopian-perihelion);
 }
 
-.calendar-page .intercalary {
-  background-color: var(--utopian-intercalary);
+/* Mir selector and the selected mir's events. */
+
+.utopian-mir-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.utopian-mir-selector[hidden] {
+  display: none;
+}
+
+.utopian-mir-selector label {
+  font-weight: bold;
+}
+
+.utopian-mir-selector input {
+  width: 6em;
+}
+
+.utopian-mir-selector__span {
+  color: #555;
+}
+
+.utopian-events caption {
+  caption-side: top;
+  font-weight: bold;
+  color: inherit;
+}
+
+.utopian-events td,
+.utopian-events th {
+  padding: 2px 10px;
 }

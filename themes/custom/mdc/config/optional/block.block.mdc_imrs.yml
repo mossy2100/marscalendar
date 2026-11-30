@@ -9,8 +9,8 @@ dependencies:
     - mdc
 id: mdc_imrs
 theme: mdc
-region: sidebar_second
-weight: 10
+region: sidebar_first
+weight: 40
 provider: null
 plugin: 'block_content:b521de84-f173-4950-add5-5f8867773e28'
 settings:

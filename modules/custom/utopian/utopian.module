@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+use Drupal\utopian\UtopianCalendar;
+
 /**
  * Implements hook_theme().
  */
@@ -16,10 +18,36 @@ function utopian_theme(): array {
       'variables' => ['mars_time_zones' => []],
     ],
     'utopian_calendar_pages' => [
-      'variables' => ['events' => [], 'sol_headings' => [], 'months' => []],
+      'variables' => ['sol_headings' => [], 'months' => []],
+    ],
+    'utopian_astronomical_events' => [
+      'variables' => [
+        'columns' => [],
+        'rows' => [],
+        'first_mir' => 0,
+        'last_mir' => 0,
+        'downloads' => [],
+      ],
     ],
     'utopian_clock' => [
       'variables' => ['mars_time_zones' => []],
     ],
+  ];
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Passes the month and sol names to utopian/time, so UtopianCalendar is their
+ * single source.
+ */
+function utopian_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension !== 'utopian' || !isset($libraries['time'])) {
+    return;
+  }
+  $libraries['time']['dependencies'][] = 'core/drupalSettings';
+  $libraries['time']['drupalSettings']['utopian'] = [
+    'monthNames' => UtopianCalendar::monthNames(),
+    'solNames' => UtopianCalendar::SOL_NAMES,
   ];
 }

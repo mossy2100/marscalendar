@@ -1,0 +1,25 @@
+/**
+ * @file
+ * Utopian date picker: adjustments to flatpickr's styles for the Utopian grid and time.
+ */
+
+/* Sol names have 3 letters, like flatpickr's weekday names, but some are wide. */
+.utopian-picker .flatpickr-weekday {
+  font-size: 85%;
+}
+
+/* Millisols and microsols have 3 digits. */
+.utopian-picker .flatpickr-time input.flatpickr-hour,
+.utopian-picker .flatpickr-time input.flatpickr-minute {
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.utopian-picker .flatpickr-time input.flatpickr-hour {
+  font-weight: bold;
+}
+
+/* Room for negative and long mir numbers. */
+.utopian-picker .numInputWrapper:has(.cur-year) {
+  width: 8ch;
+}

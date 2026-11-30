@@ -1,48 +1,61 @@
 /**
  * @file
  * Datetime converter between the Gregorian and Utopian calendars.
+ *
+ * The Gregorian side uses flatpickr, and the Utopian side uses Drupal.UtopianPicker, which looks the same. Both sides
+ * show one moment, held as a Unix timestamp, and changing a time zone redisplays that moment.
  */
 
-((Drupal, once) => {
-  /**
-   * Set an element's content to a number followed by its superscript ordinal suffix.
-   *
-   * @param {HTMLElement} el
-   * @param {number} n
-   */
-  const setOrdinal = (el, n) => {
-    const sup = document.createElement('sup');
-    sup.textContent = Drupal.utopian.ordinalSuffix(n);
-    el.replaceChildren(String(n), sup);
-  };
+((Drupal, once, flatpickr) => {
+  const U = Drupal.utopian;
+  const { fieldFinder, setOrdinal } = Drupal.utopianDom;
 
   /**
-   * Add zero-padded numeric options to a select element.
+   * The earliest moment the converter accepts: the start of the Gregorian calendar, 15 October 1582, at midnight UTC.
    *
-   * @param {HTMLSelectElement} select
-   * @param {number} max
+   * This is M-15/24/01 275.235 in MTC.
    */
-  const addOptions = (select, max) => {
-    for (let i = 1; i <= max; i++) {
-      select.add(new Option(Drupal.utopian.padDigits(i, 2), String(i)));
-    }
-  };
+  const MIN_TIMESTAMP = Date.UTC(1582, 9, 15);
 
   /**
-   * Hide the options above a limit, and lower the selection if it's above the limit.
-   *
-   * @param {HTMLSelectElement} select
-   * @param {number} limit
+   * The latest moment the converter accepts, near the end of the range of a JavaScript Date.
    */
-  const limitOptions = (select, limit) => {
-    Array.from(select.options).forEach((option) => {
-      const hidden = Number(option.value) > limit;
-      option.hidden = hidden;
-      option.disabled = hidden;
-    });
-    if (Number(select.value) > limit) {
-      select.value = String(limit);
+  const MAX_TIMESTAMP = Date.UTC(275759, 11, 31, 23, 59, 59);
+
+  /**
+   * Format a Gregorian wall-clock datetime as YYYY-MM-DD hh:mm:ss.
+   *
+   * Used instead of flatpickr's own formatter, which can't show years after 9999.
+   *
+   * @param {Date} date
+   * @return {string}
+   */
+  const formatEarth = (date) =>
+    `${U.padDigits(date.getFullYear(), 4)}-${U.padDigits(date.getMonth() + 1, 2)}-${U.padDigits(date.getDate(), 2)} `
+    + U.formatHms(date.getHours(), date.getMinutes(), date.getSeconds());
+
+  /**
+   * Parse a Gregorian wall-clock datetime typed as YYYY-MM-DD, optionally followed by hh:mm or hh:mm:ss.
+   *
+   * Used instead of flatpickr's own parser, which only accepts four-digit years.
+   *
+   * @param {string} text
+   * @return {Date|undefined}
+   */
+  const parseEarth = (text) => {
+    const match = /^\s*(\d{1,6})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2})(?::(\d{1,2}))?(?::(\d{1,2}))?)?\s*$/.exec(String(text));
+    if (!match) {
+      return undefined;
     }
+    const [year, month, day, hour, minute, second] = match.slice(1).map((part) => parseInt(part || '0', 10));
+    if (month < 1 || month > 12 || day < 1 || day > U.daysInMonth(year, month) || hour > 23 || minute > 59 || second > 59) {
+      return undefined;
+    }
+    // Set the full year separately so that years 0..99 aren't mapped to 1900..1999.
+    const date = new Date(0);
+    date.setFullYear(year, month - 1, day);
+    date.setHours(hour, minute, second, 0);
+    return date;
   };
 
   /**
@@ -54,12 +67,9 @@
      *   The converter element.
      */
     constructor(root) {
-      const field = (name) => root.querySelector(`[data-utopian="${name}"]`);
+      const field = fieldFinder(root);
       this.earth = {
-        year: field('year'),
-        month: field('earth-month'),
-        day: field('day'),
-        time: field('earth-time'),
+        input: field('earth-datetime'),
         timeZone: field('earth-time-zone'),
         monthName: field('earth-month-name'),
         dayName: field('day-name'),
@@ -67,116 +77,68 @@
         dayOfYear: field('day-of-year'),
       };
       this.mars = {
-        mir: field('mir'),
-        month: field('mars-month'),
-        sol: field('sol'),
-        time: field('mars-time'),
+        input: field('mars-datetime'),
         timeZone: field('mars-time-zone'),
         monthName: field('mars-month-name'),
         solName: field('sol-name'),
         solOfWeek: field('sol-of-week'),
         solOfMir: field('sol-of-mir'),
       };
-      this.currentYear = null;
-      this.currentMir = null;
 
       // The moment both calendars show, as a Unix timestamp in milliseconds.
-      // Changing a time zone keeps this fixed and redisplays it.
-      this.instant = null;
+      this.instant = Date.now();
 
-      addOptions(this.earth.month, 12);
-      addOptions(this.earth.day, 31);
-      addOptions(this.mars.month, Drupal.utopian.MONTHS_PER_MIR);
-      addOptions(this.mars.sol, Drupal.utopian.SOLS_PER_LONG_MONTH);
-
-      field('reset').addEventListener('click', (event) => {
-        event.preventDefault();
-        this.reset();
+      this.earthPicker = flatpickr(this.earth.input, {
+        enableTime: true,
+        enableSeconds: true,
+        time_24hr: true,
+        allowInput: true,
+        dateFormat: 'Y-m-d H:i:S',
+        formatDate: formatEarth,
+        // Typed dates outside the limits are moved to the nearest limit, rather than rejected.
+        parseDate: (text) => {
+          const date = parseEarth(text);
+          return date && this.instantToEarth(this.clamp(this.earthToInstant(date)));
+        },
+        // Invalid text is replaced by the previous datetime.
+        errorHandler: () => {},
+        onChange: (dates) => {
+          if (dates.length) {
+            this.setInstant(this.earthToInstant(dates[0]), 'earth');
+          }
+          else {
+            this.show();
+          }
+        },
       });
-      this.bindEarthEvents(root);
-      this.bindMarsEvents(root);
+      this.marsPicker = new Drupal.UtopianPicker(this.mars.input, {
+        onChange: (dt) => this.setInstant(U.utopianToTimestamp({ ...dt, timeZone: this.marsTimeZone() }), 'mars'),
+      });
+
+      // The Now button beside each picker sets both sides to now.
+      root.querySelectorAll('[data-utopian="now"]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          this.reset();
+        });
+      });
+      // Show the same moment in the newly selected time zone.
+      this.earth.timeZone.addEventListener('change', () => this.show());
+      this.mars.timeZone.addEventListener('change', () => this.show());
+
       this.reset();
-    }
-
-    /**
-     * Update the Mars fields when any Earth field changes.
-     *
-     * @param {HTMLElement} root
-     */
-    bindEarthEvents(root) {
-      // Normalise the year and time before the shared handler reads them.
-      this.earth.year.addEventListener('change', () => {
-        const year = parseInt(this.earth.year.value, 10);
-        this.earth.year.value = String(Number.isNaN(year) ? this.currentYear : year);
-      });
-      this.earth.time.addEventListener('change', () => {
-        this.earth.time.value = Drupal.utopian.formatEarthTime(this.earth.time.value);
-      });
-
-      root.querySelectorAll('.earth-date').forEach((el) => {
-        el.addEventListener('change', () => {
-          this.limitDays();
-          const dtEarth = this.getEarth();
-          this.instant = dtEarth.valueOf();
-          this.showEarthDerived(dtEarth);
-          this.setMars(Drupal.utopian.timestampToUtopian(this.instant, this.marsTimeZone()));
-        });
-      });
-
-      // Show the same moment in the newly selected Earth time zone.
-      this.earth.timeZone.addEventListener('change', () => {
-        this.setEarth(new Date(this.instant));
-      });
-    }
-
-    /**
-     * Update the Earth fields when any Mars field changes.
-     *
-     * @param {HTMLElement} root
-     */
-    bindMarsEvents(root) {
-      // Normalise the mir and time before the shared handler reads them.
-      this.mars.mir.addEventListener('change', () => {
-        const mir = parseInt(this.mars.mir.value, 10);
-        this.mars.mir.value = String(Number.isNaN(mir) ? this.currentMir : mir);
-      });
-      this.mars.time.addEventListener('change', () => {
-        this.mars.time.value = Drupal.utopian.formatMarsTime(this.mars.time.value);
-      });
-
-      root.querySelectorAll('.mars-date').forEach((el) => {
-        el.addEventListener('change', () => {
-          this.limitSols();
-          const dtMars = this.getMars();
-          this.instant = Drupal.utopian.utopianToTimestamp(dtMars);
-          this.showMarsDerived(dtMars);
-          this.setEarth(new Date(this.instant));
-        });
-      });
-
-      // Show the same moment in the newly selected Mars time zone.
-      this.mars.timeZone.addEventListener('change', () => {
-        this.setMars(Drupal.utopian.timestampToUtopian(this.instant, this.marsTimeZone()));
-      });
     }
 
     /**
      * Set both calendars to the current datetime.
      */
     reset() {
-      const now = new Date();
-      now.setMilliseconds(0);
-      this.instant = now.valueOf();
-      this.currentYear = now.getFullYear();
-      this.setEarth(now);
-
-      const dtMars = Drupal.utopian.timestampToUtopian(this.instant, this.marsTimeZone());
-      this.currentMir = dtMars.mir;
-      this.setMars(dtMars);
+      this.instant = Math.floor(Date.now() / 1000) * 1000;
+      this.show();
     }
 
     /**
-     * Check if the Earth fields are in UTC rather than local time.
+     * Check if the Gregorian side is in UTC rather than local time.
      *
      * @return {boolean}
      */
@@ -194,121 +156,94 @@
     }
 
     /**
-     * Read the Earth datetime from the form.
+     * Convert a moment to the wall-clock Date that flatpickr shows, in the selected Earth time zone.
      *
+     * flatpickr always works in local time, so in UTC mode the UTC date and time are copied into a local Date.
+     *
+     * @param {number} timestamp
      * @return {Date}
      */
-    getEarth() {
-      const year = parseInt(this.earth.year.value, 10);
-      const monthIndex = parseInt(this.earth.month.value, 10) - 1;
-      const day = parseInt(this.earth.day.value, 10);
-      const [hour, minute, second] = this.earth.time.value.split(':').map((part) => parseInt(part, 10));
-
-      // Set the full year separately so that years 0..99 aren't mapped to 1900..1999.
-      const dt = new Date(0);
-      if (this.isUtc()) {
-        dt.setUTCFullYear(year, monthIndex, day);
-        dt.setUTCHours(hour, minute, second, 0);
+    instantToEarth(timestamp) {
+      const date = new Date(timestamp);
+      if (!this.isUtc()) {
+        return date;
       }
-      else {
-        dt.setFullYear(year, monthIndex, day);
-        dt.setHours(hour, minute, second, 0);
+      const wallClock = new Date(0);
+      wallClock.setFullYear(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+      wallClock.setHours(date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), 0);
+      return wallClock;
+    }
+
+    /**
+     * Convert a wall-clock Date from flatpickr to a moment, in the selected Earth time zone.
+     *
+     * @param {Date} wallClock
+     * @return {number}
+     */
+    earthToInstant(wallClock) {
+      if (!this.isUtc()) {
+        return wallClock.valueOf();
       }
-      return dt;
+      const date = new Date(0);
+      date.setUTCFullYear(wallClock.getFullYear(), wallClock.getMonth(), wallClock.getDate());
+      date.setUTCHours(wallClock.getHours(), wallClock.getMinutes(), wallClock.getSeconds(), 0);
+      return date.valueOf();
     }
 
     /**
-     * Write an Earth datetime to the form.
+     * Keep a moment within the limits.
      *
-     * @param {Date} dtEarth
+     * @param {number} timestamp
+     * @return {number}
      */
-    setEarth(dtEarth) {
-      const utc = this.isUtc();
-      this.earth.year.value = String(utc ? dtEarth.getUTCFullYear() : dtEarth.getFullYear());
-      this.earth.month.value = String((utc ? dtEarth.getUTCMonth() : dtEarth.getMonth()) + 1);
-      this.limitDays();
-      this.earth.day.value = String(utc ? dtEarth.getUTCDate() : dtEarth.getDate());
-      this.earth.time.value = Drupal.utopian.formatHms(
-        utc ? dtEarth.getUTCHours() : dtEarth.getHours(),
-        utc ? dtEarth.getUTCMinutes() : dtEarth.getMinutes(),
-        utc ? dtEarth.getUTCSeconds() : dtEarth.getSeconds(),
-      );
-      this.showEarthDerived(dtEarth);
+    clamp(timestamp) {
+      return Math.min(Math.max(timestamp, MIN_TIMESTAMP), MAX_TIMESTAMP);
     }
 
     /**
-     * Show the month name, day name, day of the week and day of the year for an Earth datetime.
+     * Change the moment shown, keeping it within the limits.
      *
-     * @param {Date} dtEarth
+     * @param {number} timestamp
+     * @param {string} source
+     *   The side the change came from ('earth' or 'mars'), which doesn't need redrawing unless the moment was clamped.
      */
-    showEarthDerived(dtEarth) {
-      const utc = this.isUtc();
-      const month = (utc ? dtEarth.getUTCMonth() : dtEarth.getMonth()) + 1;
-      const dayOfWeek = Drupal.utopian.dayOfWeek(dtEarth, utc);
-      this.earth.monthName.textContent = Drupal.utopian.gregorianMonthName(month);
-      this.earth.dayName.textContent = Drupal.utopian.gregorianDayName(dayOfWeek);
-      setOrdinal(this.earth.dayOfWeek, dayOfWeek);
-      setOrdinal(this.earth.dayOfYear, Drupal.utopian.dayOfYear(dtEarth, utc));
+    setInstant(timestamp, source) {
+      const clamped = this.clamp(timestamp);
+      this.instant = clamped;
+      this.show(clamped === timestamp ? source : null);
     }
 
     /**
-     * Limit the day selector to the length of the selected month.
-     */
-    limitDays() {
-      const year = parseInt(this.earth.year.value, 10);
-      const month = parseInt(this.earth.month.value, 10);
-      limitOptions(this.earth.day, Drupal.utopian.daysInMonth(year, month));
-    }
-
-    /**
-     * Read the Utopian datetime from the form.
+     * Show the current moment on both sides.
      *
-     * @return {object}
+     * @param {string|null} [skip]
+     *   A side whose picker shouldn't be redrawn, because the user just changed it.
      */
-    getMars() {
-      return Drupal.utopian.makeUtopian(
-        parseInt(this.mars.mir.value, 10),
-        parseInt(this.mars.month.value, 10),
-        parseInt(this.mars.sol.value, 10),
-        parseFloat(this.mars.time.value),
-        this.marsTimeZone(),
-      );
-    }
+    show(skip = null) {
+      // Gregorian.
+      this.earthPicker.set('minDate', this.instantToEarth(MIN_TIMESTAMP));
+      this.earthPicker.set('maxDate', this.instantToEarth(MAX_TIMESTAMP));
+      if (skip !== 'earth') {
+        this.earthPicker.setDate(this.instantToEarth(this.instant), false);
+      }
+      const parts = U.earthParts(new Date(this.instant), this.isUtc());
+      this.earth.monthName.textContent = U.gregorianMonthName(parts.month);
+      this.earth.dayName.textContent = U.gregorianDayName(parts.dayOfWeek);
+      setOrdinal(this.earth.dayOfWeek, parts.dayOfWeek);
+      setOrdinal(this.earth.dayOfYear, parts.dayOfYear);
 
-    /**
-     * Write a Utopian datetime to the form.
-     *
-     * @param {object} dtMars
-     */
-    setMars(dtMars) {
-      this.mars.mir.value = String(dtMars.mir);
-      this.mars.month.value = String(dtMars.month);
-      this.limitSols();
-      this.mars.sol.value = String(dtMars.solOfMonth);
-      this.mars.time.value = Drupal.utopian.formatMarsTime(dtMars.mils);
-      this.mars.timeZone.value = String(dtMars.timeZone);
-      this.showMarsDerived(dtMars);
-    }
-
-    /**
-     * Show the month name, sol name, sol of the week and sol of the mir for a Utopian datetime.
-     *
-     * @param {object} dtMars
-     */
-    showMarsDerived(dtMars) {
+      // Utopian.
+      const timeZone = this.marsTimeZone();
+      const dtMars = U.timestampToUtopian(this.instant, timeZone);
+      this.marsPicker.setLimits(U.timestampToUtopian(MIN_TIMESTAMP, timeZone), U.timestampToUtopian(MAX_TIMESTAMP, timeZone));
+      this.marsPicker.setToday(U.timestampToUtopian(Date.now(), timeZone));
+      if (skip !== 'mars') {
+        this.marsPicker.setValue(dtMars);
+      }
       this.mars.monthName.textContent = dtMars.monthName;
       this.mars.solName.textContent = dtMars.solName;
       setOrdinal(this.mars.solOfWeek, dtMars.solOfWeek);
       setOrdinal(this.mars.solOfMir, dtMars.solOfMir);
-    }
-
-    /**
-     * Limit the sol selector to the length of the selected month.
-     */
-    limitSols() {
-      const mir = parseInt(this.mars.mir.value, 10);
-      const month = parseInt(this.mars.month.value, 10);
-      limitOptions(this.mars.sol, Drupal.utopian.solsInMonth(mir, month));
     }
   }
 
@@ -322,4 +257,4 @@
       once('utopian-converter', '.utopian-converter', context).forEach((root) => new Converter(root));
     },
   };
-})(Drupal, once);
+})(Drupal, once, flatpickr);

@@ -13,3 +13,11 @@ utopian.calendar-pages:
     _title: 'Calendar pages'
   requirements:
     _permission: 'access content'
+
+utopian.astronomical-events:
+  path: '/astronomical-events'
+  defaults:
+    _controller: '\Drupal\utopian\Controller\UtopianController::astronomicalEvents'
+    _title: 'Astronomical events'
+  requirements:
+    _permission: 'access content'

@@ -3,10 +3,6 @@
  * Datetime converter.
  */
 
-.utopian-converter__reset {
-  padding: 3px 6px;
-}
-
 .utopian-converter h3 {
   margin: 5px 0;
   font-size: 18px;
@@ -22,33 +18,29 @@
   font-weight: normal;
 }
 
-.utopian-converter__fields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.utopian-converter__part {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-}
-
-.utopian-converter__part label {
+.utopian-converter__field label {
+  display: block;
   font-size: 12px;
 }
 
-.utopian-converter__separator {
-  padding-bottom: 4px;
-  font-weight: bold;
+.utopian-panel .utopian-converter__datetime {
+  width: 190px;
+  font-family: var(--bs-font-monospace);
+  text-align: center;
 }
 
-.utopian-panel .utopian-converter__year {
-  width: 60px;
+/* Bootstrap's input group is full width; keep the picker and its Now button together at their natural width. */
+.utopian-panel .utopian-converter__input-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  width: auto;
 }
 
-.utopian-panel .utopian-converter__time {
-  width: 80px;
+.utopian-panel .utopian-converter__input-group > .utopian-converter__datetime {
+  flex: 0 0 190px;
+  width: 190px;
+}
+
+.utopian-panel .utopian-converter__input-group .btn {
+  padding: 2px 8px;
 }

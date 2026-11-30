@@ -4,17 +4,7 @@
  */
 
 ((Drupal, once) => {
-  /**
-   * Set an element's content to a number followed by its superscript ordinal suffix.
-   *
-   * @param {HTMLElement} el
-   * @param {number} n
-   */
-  const setOrdinal = (el, n) => {
-    const sup = document.createElement('sup');
-    sup.textContent = Drupal.utopian.ordinalSuffix(n);
-    el.replaceChildren(String(n), sup);
-  };
+  const { fieldFinder, setOrdinal } = Drupal.utopianDom;
 
   /**
    * Start a clock, updating it once per microsol.
@@ -23,7 +13,7 @@
    *   The clock element.
    */
   const startClock = (root) => {
-    const field = (name) => root.querySelector(`[data-utopian="${name}"]`);
+    const field = fieldFinder(root);
     const timeZone = field('clock-time-zone');
     const datetime = field('clock-datetime');
     const monthName = field('clock-month-name');

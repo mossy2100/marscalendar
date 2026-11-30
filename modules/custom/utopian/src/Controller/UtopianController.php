@@ -32,11 +32,6 @@ final class UtopianController {
    *   A render array for the calendar pages.
    */
   public function calendarPages(): array {
-    $events = [];
-    foreach (UtopianCalendar::EVENTS as $event) {
-      $events[] = $event + ['date' => UtopianCalendar::MONTH_NAMES[$event['month']] . ' ' . $event['sol']];
-    }
-
     $solHeadings = [];
     foreach (UtopianCalendar::SOL_NAMES as $solOfWeek => $name) {
       $isWeekend = $solOfWeek > 5;
@@ -48,7 +43,7 @@ final class UtopianController {
     }
 
     $months = [];
-    foreach (UtopianCalendar::MONTH_NAMES as $month => $name) {
+    foreach (UtopianCalendar::monthNames() as $month => $name) {
       $months[] = [
         'number' => $month,
         'name' => $name,
@@ -58,33 +53,95 @@ final class UtopianController {
       ];
     }
 
+    $labels = [];
+    foreach (UtopianCalendar::EVENTS as $event) {
+      $labels[$event['class']] = $event['label'];
+    }
+
     return [
       '#theme' => 'utopian_calendar_pages',
-      '#events' => $events,
       '#sol_headings' => $solHeadings,
       '#months' => $months,
-      '#attached' => ['library' => ['utopian/calendar_pages']],
+      '#attached' => [
+        'library' => ['utopian/calendar_pages'],
+        'drupalSettings' => [
+          'utopianCalendarPages' => [
+            'dataUrl' => base_path() . $this->dataPath() . '/mars-events-compact.json',
+            'labels' => $labels,
+          ],
+        ],
+      ],
     ];
+  }
+
+  /**
+   * Displays the computed dates of the astronomical events, one row per mir.
+   *
+   * @return array
+   *   A render array for the astronomical events page.
+   */
+  public function astronomicalEvents(): array {
+    $dataPath = $this->dataPath();
+    $records = json_decode((string) file_get_contents($dataPath . '/mars-events.json'), TRUE, 512, JSON_THROW_ON_ERROR);
+
+    $columns = [];
+    foreach (UtopianCalendar::EVENTS as $event) {
+      $columns[$event['class']] = $event;
+    }
+
+    $rows = [];
+    foreach ($records as $record) {
+      // The mir of the event's date. This differs from the row's mir when the
+      // northward equinox falls on the last sol of the previous mir.
+      preg_match('/^M(-?\d+)\//', $record['utopian'], $matches);
+      $dateMir = (int) $matches[1];
+      $rows[$record['mir']][$record['event']] = [
+        'date' => $record['month_name'] . ' ' . $record['sol_of_month'],
+        'date_mir' => $dateMir === $record['mir'] ? NULL : $dateMir,
+        'time' => sprintf('MT%03d', (int) floor($record['mils'])),
+        'utc' => gmdate('Y-m-d H:i', (int) round($record['unix_ms'] / 60000) * 60),
+      ];
+    }
+
+    $downloadBase = base_path() . $dataPath;
+    return [
+      '#theme' => 'utopian_astronomical_events',
+      '#columns' => $columns,
+      '#rows' => $rows,
+      '#first_mir' => array_key_first($rows),
+      '#last_mir' => array_key_last($rows),
+      '#downloads' => [
+        'csv' => $downloadBase . '/mars-events.csv',
+        'json' => $downloadBase . '/mars-events.json',
+      ],
+      '#attached' => ['library' => ['utopian/astronomical_events']],
+    ];
+  }
+
+  /**
+   * Gets the path of the module's data folder, relative to the Drupal root.
+   *
+   * @return string
+   *   The path.
+   */
+  private function dataPath(): string {
+    return \Drupal::service('extension.list.module')->getPath('utopian') . '/data';
   }
 
   /**
    * Builds the sol squares for one month page.
    *
+   * The astronomical events are highlighted by js/calendar-pages.js, for the
+   * selected mir.
+   *
    * @param int $month
    *   The month (1..24).
    *
    * @return array
-   *   Rows of 7 cells, each with a 'label' (the sol number, or NULL for an
-   *   empty square) and a list of CSS 'classes'.
+   *   Rows of 7 cells, each with the 'sol' of the month, a 'label' (the sol
+   *   number, or NULL for an empty square) and a list of CSS 'classes'.
    */
   private function monthWeeks(int $month): array {
-    $eventClasses = [];
-    foreach (UtopianCalendar::EVENTS as $event) {
-      if ($event['month'] === $month) {
-        $eventClasses[$event['sol']] = ['special-sol', $event['class']];
-      }
-    }
-
     $isQuarterEnd = $month % UtopianCalendar::MONTHS_PER_QUARTER === 0;
     $lastSol = UtopianCalendar::SOLS_PER_WEEK * UtopianCalendar::WEEKS_PER_MONTH;
     $weeks = [];
@@ -97,20 +154,18 @@ final class UtopianController {
 
         if ($sol === $lastSol && $isQuarterEnd) {
           // The last month of each quarter is short, except Tucana, whose 28th
-          // sol is the intercalary sol of a long mir.
-          if ($month === count(UtopianCalendar::MONTH_NAMES)) {
-            $classes = [...$classes, 'special-sol', 'intercalary'];
+          // sol is the intercalary sol of a long mir. The script hides it in
+          // short mirs.
+          if ($month === count(UtopianCalendar::MONTHS)) {
+            $classes[] = 'intercalary';
           }
           else {
-            $classes = [...$classes, 'empty'];
+            $classes[] = 'empty';
             $label = NULL;
           }
         }
-        elseif (isset($eventClasses[$sol])) {
-          $classes = [...$classes, ...$eventClasses[$sol]];
-        }
 
-        $cells[] = ['label' => $label, 'classes' => $classes];
+        $cells[] = ['sol' => $sol, 'label' => $label, 'classes' => $classes];
       }
       $weeks[] = $cells;
     }

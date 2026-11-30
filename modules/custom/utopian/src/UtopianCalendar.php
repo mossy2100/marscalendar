@@ -7,39 +7,43 @@ namespace Drupal\utopian;
 /**
  * Names and nominal dates for the Utopian Calendar.
  *
- * The date arithmetic lives in js/utopian-time.js. This class holds only the
- * data needed to render pages server-side.
+ * The date arithmetic lives in js/utopian-time.js. This class is the single
+ * source of the month and sol names, which reach the JavaScript through
+ * drupalSettings (see utopian_library_info_alter()).
  */
 final class UtopianCalendar {
 
   /**
-   * Month names (constellations), indexed 1..24.
+   * Months (constellations), indexed 1..24.
+   *
+   * Each entry has the constellation's abbreviation, name, English meaning and
+   * right ascension (hours and minutes).
    */
-  public const MONTH_NAMES = [
-    1 => 'Phoenix',
-    2 => 'Cetus',
-    3 => 'Dorado',
-    4 => 'Lepus',
-    5 => 'Columba',
-    6 => 'Monoceros',
-    7 => 'Volans',
-    8 => 'Lynx',
-    9 => 'Camelopardalis',
-    10 => 'Chamaeleon',
-    11 => 'Hydra',
-    12 => 'Corvus',
-    13 => 'Centaurus',
-    14 => 'Draco',
-    15 => 'Lupus',
-    16 => 'Apus',
-    17 => 'Pavo',
-    18 => 'Aquila',
-    19 => 'Vulpecula',
-    20 => 'Cygnus',
-    21 => 'Delphinus',
-    22 => 'Grus',
-    23 => 'Pegasus',
-    24 => 'Tucana',
+  public const MONTHS = [
+    1 => ['abbreviation' => 'Phe', 'name' => 'Phoenix', 'meaning' => 'Phoenix', 'right_ascension' => '00 55.91'],
+    2 => ['abbreviation' => 'Cet', 'name' => 'Cetus', 'meaning' => 'Whale', 'right_ascension' => '01 40.10'],
+    3 => ['abbreviation' => 'Dor', 'name' => 'Dorado', 'meaning' => 'Dolphinfish', 'right_ascension' => '05 14.51'],
+    4 => ['abbreviation' => 'Lep', 'name' => 'Lepus', 'meaning' => 'Hare', 'right_ascension' => '05 33.95'],
+    5 => ['abbreviation' => 'Col', 'name' => 'Columba', 'meaning' => 'Dove', 'right_ascension' => '05 51.76'],
+    6 => ['abbreviation' => 'Mon', 'name' => 'Monoceros', 'meaning' => 'Unicorn', 'right_ascension' => '07 03.63'],
+    7 => ['abbreviation' => 'Vol', 'name' => 'Volans', 'meaning' => 'Flying Fish', 'right_ascension' => '07 47.73'],
+    8 => ['abbreviation' => 'Lyn', 'name' => 'Lynx', 'meaning' => 'Lynx', 'right_ascension' => '07 59.53'],
+    9 => ['abbreviation' => 'Cam', 'name' => 'Camelopardalis', 'meaning' => 'Giraffe', 'right_ascension' => '08 51.37'],
+    10 => ['abbreviation' => 'Cha', 'name' => 'Chamaeleon', 'meaning' => 'Chameleon', 'right_ascension' => '10 41.53'],
+    11 => ['abbreviation' => 'Hya', 'name' => 'Hydra', 'meaning' => 'Sea Serpent', 'right_ascension' => '11 36.73'],
+    12 => ['abbreviation' => 'Crv', 'name' => 'Corvus', 'meaning' => 'Raven', 'right_ascension' => '12 26.52'],
+    13 => ['abbreviation' => 'Dra', 'name' => 'Draco', 'meaning' => 'Dragon', 'right_ascension' => '15 08.64'],
+    14 => ['abbreviation' => 'Lup', 'name' => 'Lupus', 'meaning' => 'Wolf', 'right_ascension' => '15 13.21'],
+    15 => ['abbreviation' => 'Aps', 'name' => 'Apus', 'meaning' => 'Bird of Paradise', 'right_ascension' => '16 08.65'],
+    16 => ['abbreviation' => 'Pav', 'name' => 'Pavo', 'meaning' => 'Peacock', 'right_ascension' => '19 36.71'],
+    17 => ['abbreviation' => 'Aql', 'name' => 'Aquila', 'meaning' => 'Eagle', 'right_ascension' => '19 40.02'],
+    18 => ['abbreviation' => 'Vul', 'name' => 'Vulpecula', 'meaning' => 'Fox', 'right_ascension' => '20 13.88'],
+    19 => ['abbreviation' => 'Cyg', 'name' => 'Cygnus', 'meaning' => 'Swan', 'right_ascension' => '20 35.28'],
+    20 => ['abbreviation' => 'Del', 'name' => 'Delphinus', 'meaning' => 'Dolphin', 'right_ascension' => '20 41.61'],
+    21 => ['abbreviation' => 'Gru', 'name' => 'Grus', 'meaning' => 'Crane', 'right_ascension' => '22 27.39'],
+    22 => ['abbreviation' => 'Lac', 'name' => 'Lacerta', 'meaning' => 'Lizard', 'right_ascension' => '22 27.68'],
+    23 => ['abbreviation' => 'Peg', 'name' => 'Pegasus', 'meaning' => 'Pegasus', 'right_ascension' => '22 41.84'],
+    24 => ['abbreviation' => 'Tuc', 'name' => 'Tucana', 'meaning' => 'Toucan', 'right_ascension' => '23 46.64'],
   ];
 
   /**
@@ -75,18 +79,44 @@ final class UtopianCalendar {
   ];
 
   /**
-   * Nominal dates of the annual astronomical events, in calendar order.
+   * The annual astronomical events, in calendar order.
    *
-   * Each entry has the event's CSS class, description, month (1..24) and sol
-   * of the month (1..28).
+   * Each entry has the event's CSS class, a hemisphere-neutral label, and a
+   * description. The CSS classes predate the labels and are named for the
+   * northern hemisphere's seasons. The dates of the events in each mir are in
+   * data/mars-events.json.
    */
   public const EVENTS = [
-    ['class' => 'vernal-equinox', 'label' => 'Northern vernal/southern autumnal equinox', 'month' => 1, 'sol' => 1],
-    ['class' => 'aphelion', 'label' => 'Aphelion', 'month' => 6, 'sol' => 12],
-    ['class' => 'summer-solstice', 'label' => 'Northern summer/southern winter solstice', 'month' => 7, 'sol' => 27],
-    ['class' => 'autumnal-equinox', 'label' => 'Northern autumnal/southern vernal equinox', 'month' => 14, 'sol' => 11],
-    ['class' => 'perihelion', 'label' => 'Perihelion', 'month' => 18, 'sol' => 12],
-    ['class' => 'winter-solstice', 'label' => 'Northern winter/southern summer solstice', 'month' => 19, 'sol' => 14],
+    [
+      'class' => 'vernal-equinox',
+      'label' => 'Northward equinox',
+      'description' => "The Sun crosses Mars' equator heading north: spring begins in the northern hemisphere, autumn in the southern.",
+    ],
+    [
+      'class' => 'aphelion',
+      'label' => 'Aphelion',
+      'description' => 'Mars is furthest from the Sun.',
+    ],
+    [
+      'class' => 'summer-solstice',
+      'label' => 'Northern solstice',
+      'description' => 'The Sun is furthest north: summer begins in the northern hemisphere, winter in the southern.',
+    ],
+    [
+      'class' => 'autumnal-equinox',
+      'label' => 'Southward equinox',
+      'description' => "The Sun crosses Mars' equator heading south: autumn begins in the northern hemisphere, spring in the southern.",
+    ],
+    [
+      'class' => 'perihelion',
+      'label' => 'Perihelion',
+      'description' => 'Mars is closest to the Sun.',
+    ],
+    [
+      'class' => 'winter-solstice',
+      'label' => 'Southern solstice',
+      'description' => 'The Sun is furthest south: winter begins in the northern hemisphere, summer in the southern.',
+    ],
   ];
 
   /**
@@ -99,5 +129,15 @@ final class UtopianCalendar {
   public const SOLS_PER_WEEK = 7;
 
   public const WEEKS_PER_MONTH = 4;
+
+  /**
+   * Gets the month names, indexed 1..24.
+   *
+   * @return array<int, string>
+   *   The month names.
+   */
+  public static function monthNames(): array {
+    return array_map(static fn(array $month): string => $month['name'], self::MONTHS);
+  }
 
 }

@@ -93,6 +93,8 @@ figcaption {
 
 blockquote {
   font-style: italic;
+  padding: 1em 0;
+  background-color: aliceblue;
 }
 
 .btn-primary {
@@ -109,6 +111,9 @@ blockquote {
 /* Page layout. */
 
 .mdc-background {
+  /* The bootstrap5 base theme makes the body a full-height flex column. Without this, the wrapper shrinks to the height
+     of the window and the fixed Mars background is clipped to it. */
+  flex-shrink: 0;
   min-height: 100vh;
   padding-top: 20px;
   background-image: url("../images/hires-Mars-transparent-bg.png");
@@ -116,12 +121,6 @@ blockquote {
   background-attachment: fixed;
   background-position: center 31px;
   background-size: 100% auto;
-}
-
-@media (min-width: 1200px) {
-  .mdc-page {
-    max-width: 1170px;
-  }
 }
 
 .mdc-columns {
@@ -436,4 +435,11 @@ nav.tabs,
 
 .mdc-footer a:hover {
   color: var(--mdc-orange);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Admin. */
+
+.mdc-content li.nav-item {
+  margin: 10px 0 0;
 }

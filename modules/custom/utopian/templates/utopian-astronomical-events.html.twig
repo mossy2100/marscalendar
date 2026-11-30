@@ -1,0 +1,62 @@
+{#
+/**
+ * @file
+ * Template for the astronomical events page.
+ *
+ * Available variables:
+ * - columns: The six annual events, keyed by CSS class, each with 'class', 'label' and 'description'.
+ * - rows: The mirs, keyed by mir number. Each is a list of events keyed by CSS class, each with 'date', 'date_mir'
+ *   (the mir of the date, or NULL if it is the row's mir), 'time' and 'utc'.
+ * - first_mir: The first mir in the table.
+ * - last_mir: The last mir in the table.
+ * - downloads: URLs of the data files, keyed by 'csv' and 'json'.
+ */
+#}
+<p>This table shows the computed dates and times of the equinoxes and solstices of Mars, and of its perihelion and
+  aphelion, for every mir from M{{ first_mir }} to M{{ last_mir }} (the Gregorian years 1550 to 2649). This is the
+  period covered by the JPL DE440 ephemeris, from which they were calculated.</p>
+
+<p>Each event is shown as a Utopian date and time in MTC, with the UTC datetime below it. The dates vary slightly
+  from mir to mir.</p>
+
+<ul>
+  <li>The equinoxes and solstices are named for the direction of the Sun, so the names apply to both hemispheres. At
+    the northward equinox, for example, spring begins in the northern hemisphere and autumn in the southern.</li>
+  <li>An event is shown in the row of the mir it belongs to. The northward equinox often falls on the last sol of
+    Tucana, just before the mir begins. When it does, the mir of its date is shown too.</li>
+  <li>The events are geometric: they use the actual position of the Sun at that moment, with no allowance for the 13
+    minutes its light takes to reach Mars.</li>
+  <li>The equinoxes and solstices are accurate to within a few minutes.</li>
+  <li>Before 1972, UTC means Universal Time, which is estimated from historical records. After 2017, it is assumed
+    that no more leap seconds are added.</li>
+</ul>
+
+<p class="utopian-events-downloads">Download the full computed values, including Julian Dates, solar longitudes and
+  distances from the Sun:
+  <a href="{{ downloads.csv }}" download>CSV</a> |
+  <a href="{{ downloads.json }}" download>JSON</a></p>
+
+<p class="utopian-events-jump" hidden><a href="#">Show the current mir</a></p>
+
+<div class="utopian-astronomical-events" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Mir</th>
+        {% for column in columns %}
+          <th scope="col" class="{{ column.class }}" title="{{ column.description }}">{{ column.label }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for mir, events in rows %}
+        <tr id="mir-{{ mir }}" data-mir="{{ mir }}"><th scope="row">M{{ mir }}</th>
+          {%- for class, column in columns -%}
+            {%- set event = events[class] -%}
+            <td><span class="event-date">{{ event.date }}{% if event.date_mir is not null %} <span class="event-mir">M{{ event.date_mir }}</span>{% endif %}</span><small>{{ event.time }}</small><small>{{ event.utc }}</small></td>
+          {%- endfor -%}
+        </tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+</div>

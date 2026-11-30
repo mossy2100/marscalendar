@@ -9,8 +9,8 @@ dependencies:
     - mdc
 id: mdc_social_icons
 theme: mdc
-region: sidebar_second
-weight: 0
+region: sidebar_first
+weight: 30
 provider: null
 plugin: 'block_content:27b1b28c-8027-4310-b578-a2e18bd35de8'
 settings:

@@ -4,40 +4,45 @@
  * Template for the calendar pages.
  *
  * Available variables:
- * - events: The annual astronomical events, each with 'label', 'class' and 'date'.
  * - sol_headings: The sols of the week, each with 'abbreviation', 'name' and 'weekend'.
  * - months: The 24 months, each with 'number', 'name', 'season', 'image' and 'weeks'. Each week is a list of 7 cells,
- *   each with a 'label' (NULL for an empty square) and a list of 'classes'.
+ *   each with the 'sol' of the month, a 'label' (NULL for an empty square) and a list of 'classes'.
+ *
+ * The mir selector and the events table are filled in by js/calendar-pages.js.
  */
 #}
 <p>Viewing the calendar in the familiar format of one page per month helps to visualise how a mir is divided into
   months and weeks, and how the weeks align with months. Note how the final week of each quarter is a short, 6-sol
-  week.</p>
+  week, and how Tucana 28, the intercalary sol, only occurs in a long mir.</p>
 
-<p>Nominal dates for the major astronomical events each mir are highlighted. The actual dates of astronomical events
-  can vary slightly from these (although usually by not more than 1 sol) due to variations in the Martian tropical
-  year, and the intercalation rules not keeping the calendar in precise alignment with Mars&rsquo; orbit. Credit goes
-  to Tom Gangale for calculating these dates.</p>
+<p>Choose a mir to see the dates of its astronomical events, which are highlighted on the calendar. The dates vary
+  slightly from mir to mir. A mir can have none, one or two northward equinoxes, because the equinox sometimes falls on
+  the last sol of the mir before it begins. The dates for every mir are listed on the
+  <a href="{{ path('utopian.astronomical-events') }}">Astronomical events</a> page.</p>
 
-<p>The intercalary sol at the end of a long mir (Tucana 28) is shown in bold.</p>
+<form class="utopian-mir-selector" hidden>
+  <button type="button" class="btn btn-secondary btn-sm" data-step="-1" aria-label="Previous mir">&lsaquo;</button>
+  <label for="utopian-mir">Mir</label>
+  <input type="number" id="utopian-mir" class="form-control form-control-sm" step="1" required>
+  <button type="button" class="btn btn-secondary btn-sm" data-step="1" aria-label="Next mir">&rsaquo;</button>
+  <button type="button" class="btn btn-secondary btn-sm" data-current>Current mir</button>
+  <span class="utopian-mir-selector__span" aria-live="polite"></span>
+</form>
 
-<table class="utopian-events">
-  <caption>Annual Astronomical Events (Nominal Dates)</caption>
+<table class="utopian-events" hidden>
+  <caption></caption>
   <thead>
     <tr>
-      <th>Event</th>
-      <th>Date</th>
+      <th scope="col">Event</th>
+      <th scope="col">Date</th>
+      <th scope="col">Time (MTC)</th>
+      <th scope="col">UTC</th>
     </tr>
   </thead>
-  <tbody>
-    {% for event in events %}
-      <tr>
-        <td>{{ event.label }}</td>
-        <td class="special-sol {{ event.class }}">{{ event.date }}</td>
-      </tr>
-    {% endfor %}
-  </tbody>
+  <tbody></tbody>
 </table>
+
+<noscript><p>JavaScript is needed to choose a mir and show its astronomical events.</p></noscript>
 
 <div class="utopian-calendar-pages">
   {% for month in months %}
@@ -61,7 +66,7 @@
         {% for week in month.weeks %}
           <tr class="calendar-page__squares">
             {% for cell in week %}
-              <td{{ create_attribute().addClass(cell.classes) }}>{{ cell.label ?? '' }}</td>
+              <td{{ create_attribute({'data-month': month.number, 'data-sol': cell.sol}).addClass(cell.classes) }}>{{ cell.label ?? '' }}</td>
             {% endfor %}
           </tr>
         {% endfor %}

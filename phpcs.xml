@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="marscalendar">
+  <description>Drupal coding standards for the custom modules and themes.</description>
+
+  <file>modules/custom</file>
+  <file>themes/custom</file>
+  <exclude-pattern>*/libraries/*</exclude-pattern>
+
+  <arg name="extensions" value="php,module,inc,install,test,profile,theme,css,info,txt,md,yml"/>
+
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+</ruleset>

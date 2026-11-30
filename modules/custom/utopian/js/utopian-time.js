@@ -6,7 +6,7 @@
  * All functions are pure: nothing here touches the DOM.
  */
 
-((Drupal) => {
+((Drupal, drupalSettings) => {
   // ---------------------------------------------------------------------------
   // Constants.
 
@@ -34,89 +34,42 @@
    *
    * @see https://marscalendar.com/epoch
    */
-  const EPOCH_START = Date.UTC(1609, 2, 12, 19, 19, 6);
+  const EPOCH_START = Date.UTC(1609, 2, 12, 19, 19, 18);
 
   /**
    * Gregorian month names, indexed 1..12.
+   *
+   * Generated from the 1st of each month in 2000.
    */
+  const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
   const GREGORIAN_MONTH_NAMES = [
     undefined,
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
+    ...Array.from({ length: 12 }, (_, i) => monthFormat.format(Date.UTC(2000, i, 1))),
   ];
 
   /**
    * Gregorian day names, indexed 1..7 using ISO 8601 numbering (Monday = 1).
+   *
+   * Generated from 1..7 January 2024, which ran Monday..Sunday.
    */
+  const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' });
   const GREGORIAN_DAY_NAMES = [
     undefined,
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
+    ...Array.from({ length: 7 }, (_, i) => dayFormat.format(Date.UTC(2024, 0, i + 1))),
   ];
 
   /**
-   * Utopian month names, indexed 1..24.
-   *
-   * Each entry is [abbreviation, constellation name, English meaning, right ascension].
+   * English ordinal plural rules, and the suffix for each plural category.
    */
-  const UTOPIAN_MONTHS = [
-    undefined,
-    ['Phe', 'Phoenix', 'Phoenix', '00 55.91'],
-    ['Cet', 'Cetus', 'Whale', '01 40.10'],
-    ['Dor', 'Dorado', 'Dolphinfish', '05 14.51'],
-    ['Lep', 'Lepus', 'Hare', '05 33.95'],
-    ['Col', 'Columba', 'Dove', '05 51.76'],
-    ['Mon', 'Monoceros', 'Unicorn', '07 03.63'],
-    ['Vol', 'Volans', 'Flying Fish', '07 47.73'],
-    ['Lyn', 'Lynx', 'Lynx', '07 59.53'],
-    ['Cam', 'Camelopardalis', 'Giraffe', '08 51.37'],
-    ['Cha', 'Chamaeleon', 'Chameleon', '10 41.53'],
-    ['Hya', 'Hydra', 'Sea Serpent', '11 36.73'],
-    ['Crv', 'Corvus', 'Raven', '12 26.52'],
-    ['Cen', 'Centaurus', 'Centaur', '13 04.27'],
-    ['Dra', 'Draco', 'Dragon', '15 08.64'],
-    ['Lup', 'Lupus', 'Wolf', '15 13.21'],
-    ['Aps', 'Apus', 'Bird of Paradise', '16 08.65'],
-    ['Pav', 'Pavo', 'Peacock', '19 36.71'],
-    ['Aql', 'Aquila', 'Eagle', '19 40.02'],
-    ['Vul', 'Vulpecula', 'Fox', '20 13.88'],
-    ['Cyg', 'Cygnus', 'Swan', '20 35.28'],
-    ['Del', 'Delphinus', 'Dolphin', '20 41.61'],
-    ['Gru', 'Grus', 'Crane', '22 27.39'],
-    ['Peg', 'Pegasus', 'Pegasus', '22 41.84'],
-    ['Tuc', 'Tucana', 'Toucan', '23 46.64'],
-  ];
+  const ORDINAL_RULES = new Intl.PluralRules('en', { type: 'ordinal' });
+  const ORDINAL_SUFFIXES = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
 
   /**
-   * Utopian sol names, indexed 1..7.
+   * Utopian month names (indexed 1..24) and sol names (indexed 1..7).
    *
-   * The order parallels the Terran days of the week (Monday..Sunday), with Earth taking Mars' place.
+   * Supplied by UtopianCalendar via drupalSettings, so the names are defined only once.
    */
-  const UTOPIAN_SOL_NAMES = [
-    undefined,
-    'Lunasol',
-    'Earthsol',
-    'Mercurisol',
-    'Jupitersol',
-    'Venusol',
-    'Saturnsol',
-    'Sunsol',
-  ];
+  const { monthNames: UTOPIAN_MONTH_NAMES, solNames: UTOPIAN_SOL_NAMES } = drupalSettings.utopian;
 
   // ---------------------------------------------------------------------------
   // Number and string helpers.
@@ -147,7 +100,7 @@
    * @return {string}
    */
   const padDigits = (x, digits) =>
-    x < 0 ? `-${String(-x).padStart(digits, '0')}` : String(x).padStart(digits, '0');
+    `${x < 0 ? '-' : ''}${String(Math.abs(x)).padStart(digits, '0')}`;
 
   /**
    * Get the English ordinal suffix for an integer ('st', 'nd', 'rd' or 'th').
@@ -155,20 +108,7 @@
    * @param {number} n
    * @return {string}
    */
-  const ordinalSuffix = (n) => {
-    const mod10 = mod(n, 10);
-    const mod100 = mod(n, 100);
-    if (mod10 === 1 && mod100 !== 11) {
-      return 'st';
-    }
-    if (mod10 === 2 && mod100 !== 12) {
-      return 'nd';
-    }
-    if (mod10 === 3 && mod100 !== 13) {
-      return 'rd';
-    }
-    return 'th';
-  };
+  const ordinalSuffix = (n) => ORDINAL_SUFFIXES[ORDINAL_RULES.select(n)];
 
   /**
    * Clamp an integer parsed from a string to a range, defaulting to the minimum.
@@ -250,29 +190,32 @@
   };
 
   /**
-   * Get the day of the year (1..366) of a Date.
+   * Get the date and time parts of a Date, in UTC or local time.
    *
    * @param {Date} date
    * @param {boolean} utc
-   *   TRUE to use the UTC date, FALSE to use the local date.
-   * @return {number}
+   *   TRUE to use the UTC date and time, FALSE to use the local date and time.
+   * @return {object}
+   *   The parts: year, month (1..12), day (1..31), hour, minute, second, dayOfWeek (ISO 8601, 1..7, Monday = 1) and
+   *   dayOfYear (1..366).
    */
-  const dayOfYear = (date, utc) => {
-    const year = utc ? date.getUTCFullYear() : date.getFullYear();
-    const monthIndex = utc ? date.getUTCMonth() : date.getMonth();
-    const day = utc ? date.getUTCDate() : date.getDate();
-    return (utcMidnight(year, monthIndex, day) - utcMidnight(year, 0, 1)) / MS_PER_DAY + 1;
+  const earthParts = (date, utc) => {
+    // Call the UTC or local version of a Date getter, e.g. get('Hours') calls getUTCHours() or getHours().
+    const get = (name) => date[utc ? `getUTC${name}` : `get${name}`]();
+    const year = get('FullYear');
+    const month = get('Month') + 1;
+    const day = get('Date');
+    return {
+      year,
+      month,
+      day,
+      hour: get('Hours'),
+      minute: get('Minutes'),
+      second: get('Seconds'),
+      dayOfWeek: get('Day') || 7,
+      dayOfYear: (utcMidnight(year, month - 1, day) - utcMidnight(year, 0, 1)) / MS_PER_DAY + 1,
+    };
   };
-
-  /**
-   * Get the ISO 8601 day of the week (1..7, Monday = 1) of a Date.
-   *
-   * @param {Date} date
-   * @param {boolean} utc
-   *   TRUE to use the UTC date, FALSE to use the local date.
-   * @return {number}
-   */
-  const dayOfWeek = (date, utc) => (utc ? date.getUTCDay() : date.getDay()) || 7;
 
   /**
    * Format a time as HH:mm:ss.
@@ -374,7 +317,7 @@
    *   The month (1..24).
    * @return {string}
    */
-  const utopianMonthName = (month) => UTOPIAN_MONTHS[month][1];
+  const utopianMonthName = (month) => UTOPIAN_MONTH_NAMES[month];
 
   /**
    * Get a Utopian sol name.
@@ -430,25 +373,23 @@
     const wholeSols = Math.floor(sols);
     let rem = wholeSols;
 
-    // Kilomir -1 covers mirs -1000..-1, kilomir 0 covers 0..999, and so on.
-    let kilomir = 0;
-    if (rem > 0) {
-      kilomir = Math.floor(rem / SOLS_PER_KILOMIR);
-    }
-    else if (rem < 0) {
-      kilomir = Math.ceil(rem / SOLS_PER_KILOMIR) - 1;
-    }
+    // Kilomir -1 covers mirs -1000..-1, kilomir 0 covers 0..999, and so on. Every kilomir has the same number of sols.
+    const kilomir = Math.floor(rem / SOLS_PER_KILOMIR);
     rem -= kilomir * SOLS_PER_KILOMIR;
 
-    // Mir.
+    // Estimate the mir from the mean mir length, then correct it. The count of long mirs can run ahead of or behind
+    // the mean, so the estimate can be one mir out either way.
     const mirs = Math.floor(rem / SOLS_PER_MIR);
     let mir = kilomir * 1000 + mirs;
     if (mirs > 0) {
       rem -= SOLS_PER_LONG_MIR + solsInMirs(mirs - 1);
     }
-    const mirLength = solsInMir(mir);
-    if (rem >= mirLength) {
-      rem -= mirLength;
+    while (rem < 0) {
+      mir--;
+      rem += solsInMir(mir);
+    }
+    while (rem >= solsInMir(mir)) {
+      rem -= solsInMir(mir);
       mir++;
     }
 
@@ -475,6 +416,13 @@
   };
 
   /**
+   * Get the current mir, in MTC.
+   *
+   * @return {number}
+   */
+  const currentMir = () => timestampToUtopian(Date.now()).mir;
+
+  /**
    * Convert a Utopian datetime to a Unix timestamp.
    *
    * @param {object} dtMars
@@ -483,28 +431,28 @@
    *   Unix timestamp in milliseconds.
    */
   const utopianToTimestamp = (dtMars) => {
+    const { mir, month, solOfMonth, mils, timeZone = 0 } = dtMars;
+
     // Sols from the start of the epoch to the start of the mir.
     let sols = 0;
-    if (dtMars.mir > 0) {
-      sols = SOLS_PER_LONG_MIR + solsInMirs(dtMars.mir - 1);
+    if (mir > 0) {
+      sols = SOLS_PER_LONG_MIR + solsInMirs(mir - 1);
     }
-    else if (dtMars.mir < 0) {
-      sols = -solsInMirs(-dtMars.mir);
+    else if (mir < 0) {
+      sols = -solsInMirs(-mir);
     }
 
     // Sols in the months before this one.
-    const n = dtMars.month - 1;
+    const n = month - 1;
     const q = Math.floor(n / MONTHS_PER_QUARTER);
     sols += q * SOLS_PER_SHORT_QUARTER + (n - q * MONTHS_PER_QUARTER) * SOLS_PER_LONG_MONTH;
 
     // Sols in this month before this one, then the time of sol.
-    sols += dtMars.solOfMonth - 1;
-    sols += dtMars.mils / 1e3;
+    sols += solOfMonth - 1;
+    sols += mils / 1e3;
 
     // Time zone offset.
-    if (dtMars.timeZone !== undefined) {
-      sols -= dtMars.timeZone / 10;
-    }
+    sols -= timeZone / 10;
 
     return Math.round(EPOCH_START + sols * MS_PER_SOL);
   };
@@ -527,13 +475,55 @@
   };
 
   /**
-   * Format a Utopian datetime as M{mir}/{month}/{sol}T{time}, e.g. M215/03/14T512.345.
+   * Format a Mars time zone as its offset from MTC in millisols, e.g. +300, -500 or +000.
+   *
+   * @param {number} timeZone
+   *   The Mars time zone (-5..5), in zodes from MTC.
+   * @return {string}
+   */
+  const formatTimeZoneOffset = (timeZone) =>
+    `${timeZone < 0 ? '-' : '+'}${padDigits(Math.abs(timeZone) * 100, 3)}`;
+
+  /**
+   * Format a Utopian datetime as M{mir}/{month}/{sol} {time}, e.g. M215/03/14 512.345.
+   *
+   * Outside MTC, the time zone offset follows the time, e.g. M215/03/14 512.345+300.
+   *
+   * @see https://marscalendar.com/notation
    *
    * @param {object} dtMars
    * @return {string}
    */
-  const formatUtopian = (dtMars) =>
-    `M${dtMars.mir}/${padDigits(dtMars.month, 2)}/${padDigits(dtMars.solOfMonth, 2)}T${formatMarsTime(dtMars.mils)}`;
+  const formatUtopian = (dtMars) => {
+    const date = `M${dtMars.mir}/${padDigits(dtMars.month, 2)}/${padDigits(dtMars.solOfMonth, 2)}`;
+    const offset = dtMars.timeZone ? formatTimeZoneOffset(dtMars.timeZone) : '';
+    return `${date} ${formatMarsTime(dtMars.mils)}${offset}`;
+  };
+
+  /**
+   * Parse a Utopian date or datetime, e.g. M222/02/13 674.762, without a time zone offset.
+   *
+   * The 'M' prefix is optional, and the time can be separated from the date by a space or (as in older notation) 'T'.
+   * The time can be given to the millisol or microsol, and defaults to the start of the sol.
+   *
+   * @param {string} text
+   * @return {object|null}
+   *   The datetime, with mir, month, solOfMonth and mils, or NULL if the text isn't a valid Utopian datetime.
+   */
+  const parseUtopian = (text) => {
+    const match = /^\s*M?(-?\d+)\/(\d{1,2})\/(\d{1,2})(?:(?:\s+|T)(\d{1,3})(?:\.(\d{1,3}))?)?\s*$/i.exec(String(text));
+    if (!match) {
+      return null;
+    }
+    const mir = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10);
+    const solOfMonth = parseInt(match[3], 10);
+    if (month < 1 || month > MONTHS_PER_MIR || solOfMonth < 1 || solOfMonth > solsInMonth(mir, month)) {
+      return null;
+    }
+    const mils = match[4] === undefined ? 0 : parseInt(match[4], 10) + (match[5] ? parseInt(match[5].padEnd(3, '0'), 10) / 1000 : 0);
+    return { mir, month, solOfMonth, mils };
+  };
 
   Drupal.utopian = Object.freeze({
     MS_PER_ZODE,
@@ -546,8 +536,7 @@
     daysInMonth,
     gregorianMonthName,
     gregorianDayName,
-    dayOfYear,
-    dayOfWeek,
+    earthParts,
     formatHms,
     formatEarthTime,
     isLongMir,
@@ -558,8 +547,11 @@
     utopianSolName,
     makeUtopian,
     timestampToUtopian,
+    currentMir,
     utopianToTimestamp,
     formatMarsTime,
+    formatTimeZoneOffset,
     formatUtopian,
+    parseUtopian,
   });
-})(Drupal);
+})(Drupal, drupalSettings);

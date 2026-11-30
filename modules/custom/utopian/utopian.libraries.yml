@@ -4,10 +4,41 @@ time:
   dependencies:
     - core/drupal
 
+dom:
+  js:
+    js/utopian-dom.js: {}
+  dependencies:
+    - core/drupal
+    - utopian/time
+
 panels:
   css:
     component:
       css/panels.css: {}
+
+flatpickr:
+  remote: https://flatpickr.js.org
+  version: 4.6.13
+  license:
+    name: MIT
+    url: https://github.com/flatpickr/flatpickr/blob/master/LICENSE.md
+    gpl-compatible: true
+  js:
+    libraries/flatpickr/flatpickr.min.js: { minified: true }
+  css:
+    component:
+      libraries/flatpickr/flatpickr.min.css: { minified: true }
+
+picker:
+  js:
+    js/utopian-picker.js: {}
+  css:
+    component:
+      css/utopian-picker.css: {}
+  dependencies:
+    - core/drupal
+    - utopian/time
+    - utopian/flatpickr
 
 converter:
   js:
@@ -19,7 +50,10 @@ converter:
     - core/drupal
     - core/once
     - utopian/time
+    - utopian/dom
     - utopian/panels
+    - utopian/flatpickr
+    - utopian/picker
 
 clock:
   js:
@@ -31,9 +65,29 @@ clock:
     - core/drupal
     - core/once
     - utopian/time
+    - utopian/dom
     - utopian/panels
 
 calendar_pages:
+  js:
+    js/calendar-pages.js: {}
   css:
     component:
       css/calendar-pages.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+    - utopian/time
+
+astronomical_events:
+  js:
+    js/astronomical-events.js: {}
+  css:
+    component:
+      css/calendar-pages.css: {}
+      css/astronomical-events.css: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - utopian/time
