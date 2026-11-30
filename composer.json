@@ -28,7 +28,8 @@
         "drupal/pathauto": "^1.12",
         "drupal/rdf": "^4.0",
         "drupal/security_review": "^3.1",
-        "drupal/upgrade_status": "^4.3"
+        "drupal/upgrade_status": "^4.3",
+        "drush/drush": "^13.3"
     },
     "conflict": {
         "drupal/drupal": "*"
@@ -104,11 +105,16 @@
         }
     },
     "require-dev": {
+        "drupal/coder": "^8.3",
         "drupal/core-dev": "^11",
-        "drush/drush": "^13.3",
         "mglaman/phpstan-drupal": "^2",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2",
         "phpstan/phpstan-deprecation-rules": "^2"
+    },
+    "scripts": {
+        "fix": "vendor/bin/phpcbf -vp",
+        "check": "vendor/bin/phpcs -sv --colors",
+        "report": "vendor/bin/phpcs -q --report=summary"
     }
 }
