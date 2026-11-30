@@ -1,0 +1,17 @@
+{
+  "ignorePatterns": ["**/libraries/**"],
+  "parserOptions": {
+    "ecmaVersion": 2022
+  },
+  "globals": {
+    "flatpickr": "readonly"
+  },
+  "rules": {
+    "jsdoc/require-param": ["warn", { "exemptedBy": ["inheritdoc", "file"] }]
+  },
+  "settings": {
+    "jsdoc": {
+      "mode": "jsdoc"
+    }
+  }
+}
