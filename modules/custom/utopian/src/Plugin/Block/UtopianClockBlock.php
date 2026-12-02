@@ -20,7 +20,10 @@ use Drupal\utopian\UtopianCalendar;
 final class UtopianClockBlock extends BlockBase {
 
   /**
-   * {@inheritdoc}
+   * Builds the Mars clock.
+   *
+   * @return array<string, mixed>
+   *   A render array for the clock.
    */
   public function build(): array {
     return [

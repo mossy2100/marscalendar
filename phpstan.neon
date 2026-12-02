@@ -1,0 +1,16 @@
+# PHPStan for the custom module and theme. Run with: ddev composer analyze
+# The Drupal (mglaman/phpstan-drupal) and deprecation rules load through
+# phpstan/extension-installer.
+parameters:
+  level: 6
+  paths:
+    - modules/custom
+    - themes/custom
+  fileExtensions:
+    - php
+    - module
+    - theme
+    - inc
+    - install
+  excludePaths:
+    - '*/libraries/*'

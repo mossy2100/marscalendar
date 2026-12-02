@@ -11,6 +11,8 @@ use Drupal\utopian\UtopianCalendar;
 
 /**
  * Implements hook_theme().
+ *
+ * @phpstan-return array<string, array<string, mixed>>
  */
 function utopian_theme(): array {
   return [
@@ -40,6 +42,8 @@ function utopian_theme(): array {
  *
  * Passes the month and sol names to utopian/time, so UtopianCalendar is their
  * single source.
+ *
+ * @phpstan-param array<string, array<string, mixed>> $libraries
  */
 function utopian_library_info_alter(array &$libraries, string $extension): void {
   if ($extension !== 'utopian' || !isset($libraries['time'])) {

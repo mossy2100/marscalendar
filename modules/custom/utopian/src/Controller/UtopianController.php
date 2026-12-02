@@ -4,17 +4,32 @@ declare(strict_types=1);
 
 namespace Drupal\utopian\Controller;
 
+use Drupal\Core\DependencyInjection\AutowireTrait;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\utopian\UtopianCalendar;
 
 /**
  * Page callbacks for the Utopian Calendar.
  */
-final class UtopianController {
+final class UtopianController implements ContainerInjectionInterface {
+
+  use AutowireTrait;
+
+  /**
+   * Constructs a UtopianController.
+   *
+   * @param \Drupal\Core\Extension\ModuleExtensionList $moduleExtensionList
+   *   The module extension list.
+   */
+  public function __construct(
+    private readonly ModuleExtensionList $moduleExtensionList,
+  ) {}
 
   /**
    * Displays the datetime converter.
    *
-   * @return array
+   * @return array<string, mixed>
    *   A render array for the converter page.
    */
   public function datetimeConverter(): array {
@@ -28,7 +43,7 @@ final class UtopianController {
   /**
    * Displays the calendar, one page per month.
    *
-   * @return array
+   * @return array<string, mixed>
    *   A render array for the calendar pages.
    */
   public function calendarPages(): array {
@@ -77,7 +92,7 @@ final class UtopianController {
   /**
    * Displays the computed dates of the astronomical events, one row per mir.
    *
-   * @return array
+   * @return array<string, mixed>
    *   A render array for the astronomical events page.
    */
   public function astronomicalEvents(): array {
@@ -125,7 +140,7 @@ final class UtopianController {
    *   The path.
    */
   private function dataPath(): string {
-    return \Drupal::service('extension.list.module')->getPath('utopian') . '/data';
+    return $this->moduleExtensionList->getPath('utopian') . '/data';
   }
 
   /**
@@ -137,7 +152,7 @@ final class UtopianController {
    * @param int $month
    *   The month (1..24).
    *
-   * @return array
+   * @return list<list<array{sol: int, label: int|null, classes: list<string>}>>
    *   Rows of 7 cells, each with the 'sol' of the month, a 'label' (the sol
    *   number, or NULL for an empty square) and a list of CSS 'classes'.
    */
