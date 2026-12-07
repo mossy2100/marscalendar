@@ -13,7 +13,7 @@
   /**
    * The earliest moment the converter accepts: the start of the Gregorian calendar, 15 October 1582, at midnight UTC.
    *
-   * This is M-15/24/01 275.235 in MTC.
+   * This is M-15/24/01 275.23 in MTC.
    */
   const MIN_TIMESTAMP = Date.UTC(1582, 9, 15);
 

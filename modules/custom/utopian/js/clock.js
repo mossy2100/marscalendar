@@ -215,7 +215,7 @@
   };
 
   /**
-   * Start a clock, updating it once per microsol.
+   * Start a clock, updating it once per tal.
    *
    * @param {HTMLElement} root
    *   The clock element.
@@ -250,9 +250,15 @@
       drawMils = createDial(canvas, update);
     }
 
+    // Update just after each tal begins. The 2 ms margin stops a timer that fires a fraction of a millisecond early from
+    // showing the previous tal again and then skipping one.
+    const tick = () => {
+      update();
+      setTimeout(tick, Drupal.utopian.msUntilNextTal(Date.now()) + 2);
+    };
+
     timeZone.addEventListener('change', update);
-    update();
-    setInterval(update, Drupal.utopian.MS_PER_MICROSOL);
+    tick();
   };
 
   /**

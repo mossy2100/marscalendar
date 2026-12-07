@@ -8,7 +8,7 @@
   font-size: 85%;
 }
 
-/* Millisols and microsols have 3 digits. */
+/* Mils have 3 digits, and tals 2. */
 .utopian-picker .flatpickr-time input.flatpickr-hour,
 .utopian-picker .flatpickr-time input.flatpickr-minute {
   font-weight: normal;

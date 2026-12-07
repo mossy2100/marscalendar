@@ -68,7 +68,7 @@
    * @param {object} dt
    *   The datetime, with mir, month, solOfMonth and mils.
    * @return {string}
-   *   The formatted datetime, e.g. M222/02/13 674.762.
+   *   The formatted datetime, e.g. M222/02/13 674.76.
    */
   const formatValue = (dt) => U.formatUtopian({ ...dt, timeZone: 0 }, false);
 
@@ -100,7 +100,7 @@
   class UtopianPicker {
     /**
      * @param {HTMLInputElement} input
-     *   The text input holding the datetime, in the form M{mir}/{month}/{sol} {mil}.{mic}.
+     *   The text input holding the datetime, in the form M{mir}/{month}/{sol} {mil}.{tal}.
      * @param {object} options
      *   The picker options.
      * @param {function(object)} options.onChange
@@ -191,13 +191,13 @@
       rContainer.append(weekdays, days);
       inner.append(rContainer);
 
-      // Time of sol: millisols and microsols, laid out like flatpickr's hours and minutes.
+      // Time of sol: mils and tals, laid out like flatpickr's hours and minutes.
       const time = el('div', 'flatpickr-time time24hr');
-      this.mils = numInput('flatpickr-hour', Drupal.t('Millisols'));
-      this.micro = numInput('flatpickr-minute', Drupal.t('Microsols'));
+      this.mils = numInput('flatpickr-hour', Drupal.t('Mils'));
+      this.tals = numInput('flatpickr-minute', Drupal.t('Tals'));
       const separator = el('span', 'flatpickr-time-separator');
       separator.textContent = '.';
-      time.append(this.mils.wrapper, separator, this.micro.wrapper);
+      time.append(this.mils.wrapper, separator, this.tals.wrapper);
 
       calendar.append(months, inner, time);
       this.calendar = calendar;
@@ -280,18 +280,18 @@
           Math.max(parseInt(this.mils.input.value, 10) || 0, 0),
           999,
         );
-        const micro = Math.min(
-          Math.max(parseInt(this.micro.input.value, 10) || 0, 0),
-          999,
+        const tals = Math.min(
+          Math.max(parseInt(this.tals.input.value, 10) || 0, 0),
+          99,
         );
-        this.commit({ ...this.value, mils: mils + micro / 1000 });
+        this.commit({ ...this.value, mils: mils + tals / 100 });
       };
       this.mils.input.addEventListener('change', setTime);
-      this.micro.input.addEventListener('change', setTime);
+      this.tals.input.addEventListener('change', setTime);
       this.mils.up.addEventListener('click', () => this.stepTime(1000));
       this.mils.down.addEventListener('click', () => this.stepTime(-1000));
-      this.micro.up.addEventListener('click', () => this.stepTime(1));
-      this.micro.down.addEventListener('click', () => this.stepTime(-1));
+      this.tals.up.addEventListener('click', () => this.stepTime(10));
+      this.tals.down.addEventListener('click', () => this.stepTime(-10));
 
       this.calendar.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
@@ -721,9 +721,10 @@
         focusable.tabIndex = 0;
       }
 
-      const microsols = Math.round(this.value.mils * 1000);
-      this.mils.input.value = U.padDigits(Math.floor(microsols / 1000), 3);
-      this.micro.input.value = U.padDigits(microsols % 1000, 3);
+      // Truncate to the tal, as formatMarsTime() does.
+      const tals = Math.floor(Math.round(this.value.mils * 1000) / 10);
+      this.mils.input.value = U.padDigits(Math.floor(tals / 100), 3);
+      this.tals.input.value = U.padDigits(tals % 100, 2);
     }
   }
 

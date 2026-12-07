@@ -15,6 +15,7 @@
   const SECONDS_PER_SOL = 88775.244147;
   const MS_PER_SOL = SECONDS_PER_SOL * 1000;
   const MS_PER_ZODE = MS_PER_SOL / 10;
+  const MS_PER_TAL = MS_PER_SOL / 1e5;
   const MS_PER_MICROSOL = MS_PER_SOL / 1e6;
 
   const SOLS_PER_LONG_WEEK = 7;
@@ -523,23 +524,39 @@
   };
 
   /**
-   * Format a Mars time of sol, given in mils, as 999.999.
+   * Format a Mars time of sol, given in mils, as mils and tals, e.g. 512.34.
    *
-   * Invalid or negative input gives 000.000, and input past the end of the sol gives 999.999.
+   * The time is truncated to the tal, like a clock showing whole seconds. It's rounded to the microsol first, so that
+   * floating-point error can't turn 512.34 into 512.33. Invalid or negative input gives 000.00, and input past the end
+   * of the sol gives 999.99.
    *
    * @param {number|string} mils
    *   The time of sol, in mils.
    * @return {string}
-   *   The time, with three digits before and after the decimal point.
+   *   The time, with 3 digits of mils and 2 of tals.
    */
   const formatMarsTime = (mils) => {
     const value = typeof mils === 'string' ? parseFloat(mils) : mils;
     if (typeof value !== 'number' || Number.isNaN(value) || value < 0) {
-      return '000.000';
+      return '000.00';
     }
     const microsols = Math.min(Math.round(value * 1000), 999999);
-    return `${padDigits(div(microsols, 1000), 3)}.${padDigits(mod(microsols, 1000), 3)}`;
+    const tals = div(microsols, 10);
+    return `${padDigits(div(tals, 100), 3)}.${padDigits(mod(tals, 100), 2)}`;
   };
+
+  /**
+   * Get the time until the next tal begins, for updating a clock as each tal starts.
+   *
+   * Every time zone is a whole number of zodes from MTC, so tals begin at the same moment in all of them.
+   *
+   * @param {number} timestamp
+   *   Unix timestamp in milliseconds.
+   * @return {number}
+   *   The time until the next tal, in milliseconds (more than 0, up to MS_PER_TAL).
+   */
+  const msUntilNextTal = (timestamp) =>
+    MS_PER_TAL - mod(timestamp - EPOCH_START, MS_PER_TAL);
 
   /**
    * Format a Mars time zone as its offset from MTC in zodes, e.g. +3, -5 or +0.
@@ -553,7 +570,7 @@
     `${timeZone < 0 ? '-' : '+'}${Math.abs(timeZone)}`;
 
   /**
-   * Format a Utopian datetime as M{mir}/{month}/{sol} {time} {offset}, e.g. M215/03/14 512.345 +3.
+   * Format a Utopian datetime as M{mir}/{month}/{sol} {time} {offset}, e.g. M215/03/14 512.34 +3.
    *
    * The offset is always shown, including +0 for MTC, unless it's turned off. The converter's picker turns it off,
    * because parseUtopian() doesn't accept an offset and the converter has its own time zone menu.
@@ -563,7 +580,7 @@
    * @param {object} dtMars
    *   The datetime, with mir, month, solOfMonth, mils and timeZone.
    * @param {boolean} [withOffset=true]
-   *   False to leave out the time zone offset, e.g. M215/03/14 512.345.
+   *   False to leave out the time zone offset, e.g. M215/03/14 512.34.
    * @return {string}
    *   The formatted datetime.
    */
@@ -576,10 +593,11 @@
   };
 
   /**
-   * Parse a Utopian date or datetime, e.g. M222/02/13 674.762, without a time zone offset.
+   * Parse a Utopian date or datetime, e.g. M222/02/13 674.76, without a time zone offset.
    *
    * The 'M' prefix is optional, and the time can be separated from the date by a space or (as in older notation) 'T'.
-   * The time can be given to the millisol or microsol, and defaults to the start of the sol.
+   * The time is in mils, with up to 6 decimal places: usually 2 (to the tal, e.g. 674.76), or 3 as in the older
+   * notation (to the microsol, e.g. 674.762). Without a time, it defaults to the start of the sol.
    *
    * @param {string} text
    *   The text to parse.
@@ -588,7 +606,7 @@
    */
   const parseUtopian = (text) => {
     const match =
-      /^\s*M?(-?\d+)\/(\d{1,2})\/(\d{1,2})(?:(?:\s+|T)(\d{1,3})(?:\.(\d{1,3}))?)?\s*$/i.exec(
+      /^\s*M?(-?\d+)\/(\d{1,2})\/(\d{1,2})(?:(?:\s+|T)(\d{1,3})(?:\.(\d{1,6}))?)?\s*$/i.exec(
         String(text),
       );
     if (!match) {
@@ -609,12 +627,13 @@
       match[4] === undefined
         ? 0
         : parseInt(match[4], 10) +
-          (match[5] ? parseInt(match[5].padEnd(3, '0'), 10) / 1000 : 0);
+          (match[5] ? parseInt(match[5], 10) / 10 ** match[5].length : 0);
     return { mir, month, solOfMonth, mils };
   };
 
   Drupal.utopian = Object.freeze({
     MS_PER_ZODE,
+    MS_PER_TAL,
     MS_PER_MICROSOL,
     SOLS_PER_LONG_MONTH,
     MONTHS_PER_MIR,
@@ -638,6 +657,7 @@
     currentMir,
     utopianToTimestamp,
     formatMarsTime,
+    msUntilNextTal,
     formatTimeZoneOffset,
     formatUtopian,
     parseUtopian,
