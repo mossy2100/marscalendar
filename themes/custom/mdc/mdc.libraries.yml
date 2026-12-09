@@ -2,3 +2,8 @@ global-styling:
   css:
     theme:
       css/mdc.css: {}
+  js:
+    js/email.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
