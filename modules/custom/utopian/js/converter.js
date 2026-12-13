@@ -13,7 +13,7 @@
   /**
    * The earliest moment the converter accepts: the start of the Gregorian calendar, 15 October 1582, at midnight UTC.
    *
-   * This is M-15/24/01 275.23 in MTC.
+   * This is M -15/24/01 275.23 in MTC.
    */
   const MIN_TIMESTAMP = Date.UTC(1582, 9, 15);
 
@@ -145,6 +145,11 @@
         },
       });
       this.marsPicker = new Drupal.UtopianPicker(this.mars.input, {
+        // A typed offset switches the time zone menu, and the picker's limits, before the datetime is applied.
+        onTimeZone: (timeZone) => {
+          this.mars.timeZone.value = String(timeZone);
+          this.show('mars');
+        },
         onChange: (dt) =>
           this.setInstant(
             U.utopianToTimestamp({ ...dt, timeZone: this.marsTimeZone() }),

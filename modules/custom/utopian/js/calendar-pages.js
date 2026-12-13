@@ -111,7 +111,7 @@
       events.forEach(({ className, timestamp, dt }) => {
         const label = labels[className];
         const date = `${dt.monthName} ${dt.solOfMonth}`;
-        const time = `MT${U.formatMarsTime(dt.mils)}`;
+        const time = `MT ${U.formatMarsTime(dt.mils)}`;
         const td = cell(dt.month, dt.solOfMonth);
         td.classList.add('special-sol', className);
         td.title = td.title
@@ -128,8 +128,8 @@
         row.insertCell().textContent = formatUtc(timestamp);
       });
       table.caption.textContent = events.length
-        ? `Astronomical events in M${mir}`
-        : `There are no astronomical events in M${mir}`;
+        ? `Astronomical events in M ${mir}`
+        : `There are no astronomical events in M ${mir}`;
       table.hidden = false;
 
       input.value = String(mir);

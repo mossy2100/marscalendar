@@ -13,7 +13,7 @@
  */
 #}
 <p>This table shows the computed dates and times of the equinoxes and solstices of Mars, and of its perihelion and
-  aphelion, for every mir from M{{ first_mir }} to M{{ last_mir }} (the Gregorian years 1550 to 2649). This is the
+  aphelion, for every mir from M {{ first_mir }} to M {{ last_mir }} (the Gregorian years 1550 to 2649). This is the
   period covered by the JPL DE440 ephemeris, from which they were calculated.</p>
 
 <p>Each event is shown as a Utopian date and time in MTC, with the UTC datetime below it. The dates vary slightly
@@ -50,10 +50,10 @@
     </thead>
     <tbody>
       {%- for mir, events in rows %}
-        <tr id="mir-{{ mir }}" data-mir="{{ mir }}"><th scope="row">M{{ mir }}</th>
+        <tr id="mir-{{ mir }}" data-mir="{{ mir }}"><th scope="row">M {{ mir }}</th>
           {%- for class, column in columns -%}
             {%- set event = events[class] -%}
-            <td><span class="event-date">{{ event.date }}{% if event.date_mir is not null %} <span class="event-mir">M{{ event.date_mir }}</span>{% endif %}</span><small>{{ event.time }}</small><small>{{ event.utc }}</small></td>
+            <td><span class="event-date">{{ event.date }}{% if event.date_mir is not null %} <span class="event-mir">M {{ event.date_mir }}</span>{% endif %}</span><small>{{ event.time }}</small><small>{{ event.utc }}</small></td>
           {%- endfor -%}
         </tr>
       {%- endfor %}

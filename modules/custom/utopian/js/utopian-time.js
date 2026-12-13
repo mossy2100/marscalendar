@@ -570,43 +570,45 @@
     `${timeZone < 0 ? '-' : '+'}${Math.abs(timeZone)}`;
 
   /**
-   * Format a Utopian datetime as M{mir}/{month}/{sol} {time} {offset}, e.g. M215/03/14 512.34 +3.
+   * Format a Utopian datetime as M {mir}/{month}/{sol} {time} {offset}, e.g. M 215/03/14 512.34 +3.
    *
-   * The offset is always shown, including +0 for MTC, unless it's turned off. The converter's picker turns it off,
-   * because parseUtopian() doesn't accept an offset and the converter has its own time zone menu.
+   * The time is in mils, to the tal. The offset is always shown, including +0 for MTC, unless it's turned off. The
+   * converter's picker turns it off, because the converter shows the time zone in its own menu.
    *
    * @see https://marscalendar.com/notation
    *
    * @param {object} dtMars
    *   The datetime, with mir, month, solOfMonth, mils and timeZone.
    * @param {boolean} [withOffset=true]
-   *   False to leave out the time zone offset, e.g. M215/03/14 512.34.
+   *   False to leave out the time zone offset, e.g. M 215/03/14 512.34.
    * @return {string}
    *   The formatted datetime.
    */
   const formatUtopian = (dtMars, withOffset = true) => {
-    const date = `M${dtMars.mir}/${padDigits(dtMars.month, 2)}/${padDigits(dtMars.solOfMonth, 2)}`;
-    const time = `${date} ${formatMarsTime(dtMars.mils)}`;
+    const datetime = `M ${dtMars.mir}/${padDigits(dtMars.month, 2)}/${padDigits(dtMars.solOfMonth, 2)} ${formatMarsTime(dtMars.mils)}`;
     return withOffset
-      ? `${time} ${formatTimeZoneOffset(dtMars.timeZone)}`
-      : time;
+      ? `${datetime} ${formatTimeZoneOffset(dtMars.timeZone)}`
+      : datetime;
   };
 
   /**
-   * Parse a Utopian date or datetime, e.g. M222/02/13 674.76, without a time zone offset.
+   * Parse a Utopian date or datetime, e.g. M 222/02/13 674.76 or M 222/02/13 674.76 +3.
    *
-   * The 'M' prefix is optional, and the time can be separated from the date by a space or (as in older notation) 'T'.
-   * The time is in mils, with up to 6 decimal places: usually 2 (to the tal, e.g. 674.76), or 3 as in the older
-   * notation (to the microsol, e.g. 674.762). Without a time, it defaults to the start of the sol.
+   * The 'M' prefix and the space after it are optional, and the month and sol may have 1 or 2 digits. The time follows
+   * the date after a space, in mils with any number of decimal places: usually 2 (to the tal, e.g. 674.76), or none (to
+   * the mil, e.g. 674). It may instead be written as the fraction of the sol after the sol, e.g. M 222/02/13.67476.
+   * Digits past the tal are kept. Without a time, it's the start of the sol. A time zone offset in zodes (-5 to +5,
+   * e.g. +3) may follow, with or without a space.
    *
    * @param {string} text
    *   The text to parse.
    * @return {object|null}
-   *   The datetime, with mir, month, solOfMonth and mils, or NULL if the text isn't a valid Utopian datetime.
+   *   The datetime, with mir, month, solOfMonth and mils, plus timeZone if the text has an offset; or NULL if the text
+   *   isn't a valid Utopian date or datetime.
    */
   const parseUtopian = (text) => {
     const match =
-      /^\s*M?(-?\d+)\/(\d{1,2})\/(\d{1,2})(?:(?:\s+|T)(\d{1,3})(?:\.(\d{1,6}))?)?\s*$/i.exec(
+      /^\s*(?:M\s*)?(-?\d+)\/(\d{1,2})\/(\d{1,2})(?:\.(\d+)|\s+(\d{1,3})(?:\.(\d+))?)?(?:\s*([+-][0-5]))?\s*$/i.exec(
         String(text),
       );
     if (!match) {
@@ -623,12 +625,19 @@
     ) {
       return null;
     }
-    const mils =
-      match[4] === undefined
-        ? 0
-        : parseInt(match[4], 10) +
-          (match[5] ? parseInt(match[5], 10) / 10 ** match[5].length : 0);
-    return { mir, month, solOfMonth, mils };
+    let mils = 0;
+    if (match[4] !== undefined) {
+      // The fraction of the sol.
+      mils = Number(`0.${match[4]}`) * 1000;
+    } else if (match[5] !== undefined) {
+      mils = Number(`${match[5]}.${match[6] ?? '0'}`);
+    }
+    const dt = { mir, month, solOfMonth, mils };
+    if (match[7] !== undefined) {
+      // parseInt() gives -0 for -0, so normalize it to 0.
+      dt.timeZone = parseInt(match[7], 10) || 0;
+    }
+    return dt;
   };
 
   Drupal.utopian = Object.freeze({

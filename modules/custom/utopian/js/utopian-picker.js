@@ -68,7 +68,7 @@
    * @param {object} dt
    *   The datetime, with mir, month, solOfMonth and mils.
    * @return {string}
-   *   The formatted datetime, e.g. M222/02/13 674.76.
+   *   The formatted datetime, e.g. M 222/02/13 674.76.
    */
   const formatValue = (dt) => U.formatUtopian({ ...dt, timeZone: 0 }, false);
 
@@ -100,15 +100,19 @@
   class UtopianPicker {
     /**
      * @param {HTMLInputElement} input
-     *   The text input holding the datetime, in the form M{mir}/{month}/{sol} {mil}.{tal}.
+     *   The text input holding the datetime, in the form M {mir}/{month}/{sol} {mil}.{tal}, e.g. M 222/02/13 674.76.
      * @param {object} options
      *   The picker options.
      * @param {function(object)} options.onChange
      *   Called with the new datetime (mir, month, solOfMonth and mils) when the user changes it.
+     * @param {function(number)} [options.onTimeZone]
+     *   Called with the time zone (-5..5, in zodes from MTC) when the user types a datetime with an offset, before
+     *   onChange, so the owner can switch to that time zone first.
      */
-    constructor(input, { onChange }) {
+    constructor(input, { onChange, onTimeZone = () => {} }) {
       this.input = input;
       this.onChange = onChange;
+      this.onTimeZone = onTimeZone;
       this.value = { mir: 0, month: 1, solOfMonth: 1, mils: 0 };
       this.view = { mir: 0, month: 1 };
       this.min = null;
@@ -522,10 +526,16 @@
 
     /**
      * Apply the datetime typed into the input, or restore the previous one if it isn't valid.
+     *
+     * A typed time zone offset is passed to onTimeZone first, so the datetime is read in that time zone.
      */
     applyTyped() {
-      const dt = U.parseUtopian(this.input.value);
-      if (dt) {
+      const parsed = U.parseUtopian(this.input.value);
+      if (parsed) {
+        const { timeZone, ...dt } = parsed;
+        if (timeZone !== undefined) {
+          this.onTimeZone(timeZone);
+        }
         this.commit(dt);
       } else {
         this.input.value = formatValue(this.value);
@@ -693,7 +703,7 @@
         if (exists) {
           day.setAttribute(
             'aria-label',
-            `${U.utopianSolName(((sol - 1) % SOLS_PER_WEEK) + 1)}, ${monthName} ${sol}, M${mir}`,
+            `${U.utopianSolName(((sol - 1) % SOLS_PER_WEEK) + 1)}, ${monthName} ${sol}, M ${mir}`,
           );
           day.setAttribute(
             'aria-selected',

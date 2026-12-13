@@ -108,12 +108,12 @@ final class UtopianController implements ContainerInjectionInterface {
     foreach ($records as $record) {
       // The mir of the event's date. This differs from the row's mir when the
       // northward equinox falls on the last sol of the previous mir.
-      preg_match('/^M(-?\d+)\//', $record['utopian'], $matches);
+      preg_match('/^M ?(-?\d+)\//', $record['utopian'], $matches);
       $dateMir = (int) $matches[1];
       $rows[$record['mir']][$record['event']] = [
         'date' => $record['month_name'] . ' ' . $record['sol_of_month'],
         'date_mir' => $dateMir === $record['mir'] ? NULL : $dateMir,
-        'time' => sprintf('MT%03d', (int) floor($record['mils'])),
+        'time' => sprintf('MT %03d', (int) floor($record['mils'])),
         'utc' => gmdate('Y-m-d H:i', (int) round($record['unix_ms'] / 60000) * 60),
       ];
     }
