@@ -1,0 +1,12 @@
+name: Text With Summary Field
+type: module
+description: 'Defines the text_with_summary field type.'
+package: Field types
+core_version_requirement: ^11.5 || ^12
+dependencies:
+  - drupal:text
+
+# Information added by Drupal.org packaging script on 2026-09-01
+version: '1.0.0'
+project: 'text_with_summary'
+datestamp: 1788278139

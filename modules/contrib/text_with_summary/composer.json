@@ -1,0 +1,14 @@
+{
+  "name": "drupal/text_with_summary",
+  "description": "Defines the text_with_summary field type.",
+  "type": "drupal-module",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://drupal.org/project/text_with_summary",
+  "support": {
+    "issues": "https://drupal.org/project/issues/text_with_summary",
+    "source": "https://git.drupalcode.org/project/text_with_summary"
+  },
+  "require": {
+    "drupal/core": "^11.5 || ^12"
+  }
+}

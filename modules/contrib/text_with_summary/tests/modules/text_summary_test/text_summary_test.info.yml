@@ -1,0 +1,11 @@
+name: 'Text summary test'
+type: module
+description: 'Provides test hook implementations for text summary tests'
+package: Testing
+dependencies:
+  - drupal:text_with_summary
+
+# Information added by Drupal.org packaging script on 2026-09-01
+version: '1.0.0'
+project: 'text_with_summary'
+datestamp: 1788278139
