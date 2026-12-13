@@ -118,6 +118,7 @@
         "fix": "vendor/bin/phpcbf -vp",
         "check": "vendor/bin/phpcs -sv --colors",
         "report": "vendor/bin/phpcs -q --report=summary",
-        "analyze": "vendor/bin/phpstan analyse --memory-limit=1G"
+        "analyze": "vendor/bin/phpstan analyse --memory-limit=1G",
+        "post-update-cmd": "scripts/check-default-settings.sh"
     }
 }
