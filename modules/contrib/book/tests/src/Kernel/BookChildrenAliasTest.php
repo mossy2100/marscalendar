@@ -31,6 +31,7 @@ class BookChildrenAliasTest extends KernelTestBase {
     'user',
     'node',
     'field',
+    'filter',
     'text',
     'book',
     'path',
@@ -52,7 +53,7 @@ class BookChildrenAliasTest extends KernelTestBase {
     $this->installEntitySchema('path_alias');
     $this->installSchema('book', ['book']);
     $this->installSchema('node', ['node_access']);
-    $this->installConfig(['node', 'book', 'pathauto', 'system']);
+    $this->installConfig(['node', 'filter', 'book', 'pathauto', 'system']);
 
     $this->createContentType(['type' => 'page']);
     $this->config('book.settings')

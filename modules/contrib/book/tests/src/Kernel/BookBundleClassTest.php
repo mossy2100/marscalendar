@@ -9,11 +9,13 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests bundle class extension for book module.
  */
 #[Group('book')]
+#[RunTestsInSeparateProcesses]
 class BookBundleClassTest extends KernelTestBase {
 
   use ContentTypeCreationTrait;
@@ -26,6 +28,7 @@ class BookBundleClassTest extends KernelTestBase {
     'user',
     'node',
     'field',
+    'filter',
     'text',
     'book',
     'book_test',
@@ -40,7 +43,7 @@ class BookBundleClassTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
     $this->installSchema('book', ['book']);
-    $this->installConfig(['node', 'book']);
+    $this->installConfig(['node', 'filter', 'book']);
 
     $this->createContentType(['type' => 'page']);
     $this->createContentType(['type' => 'article']);

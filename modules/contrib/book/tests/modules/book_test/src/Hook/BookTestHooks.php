@@ -16,7 +16,7 @@ class BookTestHooks {
    * - book_test.debug_book_navigation_cache_context: Used in NodeQueryAlterTest
    *   to enable the node_access_all grant realm.
    *
-   * @see \Drupal\Tests\book\Functional\BookTest::testBookNavigationCacheContext()
+   * @see \Drupal\Tests\book\Functional\BookGeneralTest::testBookNavigationCacheContext()
    */
 
   /**
@@ -35,7 +35,7 @@ class BookTestHooks {
   /**
    * Implements hook_entity_type_build().
    *
-   * @see \Drupal\Tests\book\Functional\BookTest::testBookWithFieldViolations()
+   * @see \Drupal\Tests\book\Functional\BookGeneralTest::testBookWithFieldViolations()
    */
   #[Hook('entity_type_build')]
   public static function entityTypeBuild(array &$entity_types): void {

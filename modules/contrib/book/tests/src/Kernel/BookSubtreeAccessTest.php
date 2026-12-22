@@ -25,6 +25,7 @@ class BookSubtreeAccessTest extends KernelTestBase {
     'system',
     'user',
     'field',
+    'filter',
     'text',
     'node',
     'book',
@@ -47,7 +48,7 @@ class BookSubtreeAccessTest extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installSchema('node', 'node_access');
     $this->installSchema('book', ['book']);
-    $this->installConfig(['node', 'book', 'book_content_type', 'field']);
+    $this->installConfig(['node', 'filter', 'book', 'book_content_type', 'field']);
 
     $config = \Drupal::configFactory()->getEditable('book.settings');
     $config->set('allowed_types', [

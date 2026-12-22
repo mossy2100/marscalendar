@@ -9,11 +9,13 @@ use Drupal\node\Entity\Node;
 use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Book with a custom bundle class.
  */
 #[Group('book')]
+#[RunTestsInSeparateProcesses]
 class BookCustomBundleClassTest extends KernelTestBase {
 
   use ContentTypeCreationTrait;
@@ -27,6 +29,7 @@ class BookCustomBundleClassTest extends KernelTestBase {
     'user',
     'node',
     'field',
+    'filter',
     'text',
     'book',
     'book_entity_extend',
@@ -41,7 +44,7 @@ class BookCustomBundleClassTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
     $this->installSchema('book', ['book']);
-    $this->installConfig(['system', 'node', 'book']);
+    $this->installConfig(['system', 'node', 'filter', 'book']);
 
     $this->createContentType(['type' => 'article']);
 

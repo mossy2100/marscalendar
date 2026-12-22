@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * Test module mimicking a custom module that sets its own node bundle class.
+ */
+
+declare(strict_types=1);
+
+use Drupal\book_bundle_class_test\Entity\NonBookNode;
+
+/**
+ * Implements hook_entity_bundle_info_alter().
+ */
+function book_bundle_class_test_entity_bundle_info_alter(array &$bundles): void {
+  if (isset($bundles['node']['custom_book'])) {
+    $bundles['node']['custom_book']['class'] = NonBookNode::class;
+  }
+}
