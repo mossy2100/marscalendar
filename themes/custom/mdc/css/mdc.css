@@ -420,6 +420,39 @@ nav.tabs,
   margin: 15px 0;
 }
 
+.mdc-content th.empty {
+  background-color: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+}
+
+.mdc-content th.special {
+  background-color: var(--utopian-mars);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Character styles. */
+
+span.small {
+  font-size: 0.75em;
+}
+
+code {
+  display: inline-block;
+  background-color: #eee;
+  padding: 0 0.25em;
+  border-radius: 0.25em;
+  border: solid 1px #ddd;
+  vertical-align: middle;
+}
+
+pre code {
+  display: block;
+  color: var(--bs-code-color);
+  padding: 0.5em 1em;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Footer. */
 
