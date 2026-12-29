@@ -1,0 +1,24 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+    - utopian
+  theme:
+    - mdc
+id: mdc_utopian_calendar_pages
+theme: mdc
+region: content
+weight: 10
+provider: null
+plugin: utopian_calendar_pages
+settings:
+  id: utopian_calendar_pages
+  label: 'Calendar pages'
+  label_display: '0'
+  provider: utopian
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: /calendar-pages

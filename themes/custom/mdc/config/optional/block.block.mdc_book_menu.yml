@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - utopian
+  theme:
+    - mdc
+id: mdc_book_menu
+theme: mdc
+region: sidebar_first
+weight: 0
+provider: null
+plugin: utopian_book_menu
+settings:
+  id: utopian_book_menu
+  label: Contents
+  label_display: '0'
+  provider: utopian
+visibility: {  }

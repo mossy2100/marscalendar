@@ -1,6 +1,8 @@
 name: Utopian Calendar
-description: 'Datetime converter, calendar pages, and Mars clock for the Utopian Calendar.'
+description: 'Datetime converter, calendar pages, astronomical events, Mars clock, and book menu for the Utopian Calendar.'
 package: Custom
 type: module
 core_version_requirement: ^11
 php: 8.3
+dependencies:
+  - book:book

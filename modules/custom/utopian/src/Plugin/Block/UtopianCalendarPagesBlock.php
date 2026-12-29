@@ -2,51 +2,53 @@
 
 declare(strict_types=1);
 
-namespace Drupal\utopian\Controller;
+namespace Drupal\utopian\Plugin\Block;
 
-use Drupal\Core\DependencyInjection\AutowireTrait;
-use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Block\Attribute\Block;
+use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Extension\ModuleExtensionList;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\utopian\UtopianCalendar;
 
 /**
- * Page callbacks for the Utopian Calendar.
+ * Provides the calendar, one page per month, for a chosen mir.
  */
-final class UtopianController implements ContainerInjectionInterface {
-
-  use AutowireTrait;
+#[Block(
+  id: 'utopian_calendar_pages',
+  admin_label: new TranslatableMarkup('Calendar pages'),
+  category: new TranslatableMarkup('Utopian Calendar'),
+)]
+final class UtopianCalendarPagesBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
-   * Constructs a UtopianController.
+   * Constructs a UtopianCalendarPagesBlock.
    *
+   * @param array<string, mixed> $configuration
+   *   The block's configuration.
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
    * @param \Drupal\Core\Extension\ModuleExtensionList $moduleExtensionList
    *   The module extension list.
    */
   public function __construct(
-    private readonly ModuleExtensionList $moduleExtensionList,
-  ) {}
-
-  /**
-   * Displays the datetime converter.
-   *
-   * @return array<string, mixed>
-   *   A render array for the converter page.
-   */
-  public function datetimeConverter(): array {
-    return [
-      '#theme' => 'utopian_datetime_converter',
-      '#mars_time_zones' => UtopianCalendar::TIME_ZONES,
-      '#attached' => ['library' => ['utopian/converter']],
-    ];
+    array $configuration,
+    string $plugin_id,
+    mixed $plugin_definition,
+    protected ModuleExtensionList $moduleExtensionList,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
 
   /**
-   * Displays the calendar, one page per month.
+   * Builds the calendar pages.
    *
    * @return array<string, mixed>
    *   A render array for the calendar pages.
    */
-  public function calendarPages(): array {
+  public function build(): array {
     $solHeadings = [];
     foreach (UtopianCalendar::SOL_NAMES as $solOfWeek => $name) {
       $isWeekend = $solOfWeek > 5;
@@ -81,66 +83,12 @@ final class UtopianController implements ContainerInjectionInterface {
         'library' => ['utopian/calendar_pages'],
         'drupalSettings' => [
           'utopianCalendarPages' => [
-            'dataUrl' => base_path() . $this->dataPath() . '/mars-events-compact.json',
+            'dataUrl' => base_path() . $this->moduleExtensionList->getPath('utopian') . '/data/mars-events-compact.json',
             'labels' => $labels,
           ],
         ],
       ],
     ];
-  }
-
-  /**
-   * Displays the computed dates of the astronomical events, one row per mir.
-   *
-   * @return array<string, mixed>
-   *   A render array for the astronomical events page.
-   */
-  public function astronomicalEvents(): array {
-    $dataPath = $this->dataPath();
-    $records = json_decode((string) file_get_contents($dataPath . '/mars-events.json'), TRUE, 512, JSON_THROW_ON_ERROR);
-
-    $columns = [];
-    foreach (UtopianCalendar::EVENTS as $event) {
-      $columns[$event['class']] = $event;
-    }
-
-    $rows = [];
-    foreach ($records as $record) {
-      // The mir of the event's date. This differs from the row's mir when the
-      // northward equinox falls on the last sol of the previous mir.
-      preg_match('/^M ?(-?\d+)\//', $record['utopian'], $matches);
-      $dateMir = (int) $matches[1];
-      $rows[$record['mir']][$record['event']] = [
-        'date' => $record['month_name'] . ' ' . $record['sol_of_month'],
-        'date_mir' => $dateMir === $record['mir'] ? NULL : $dateMir,
-        'time' => sprintf('MT %03d', (int) floor($record['mils'])),
-        'utc' => gmdate('Y-m-d H:i', (int) round($record['unix_ms'] / 60000) * 60),
-      ];
-    }
-
-    $downloadBase = base_path() . $dataPath;
-    return [
-      '#theme' => 'utopian_astronomical_events',
-      '#columns' => $columns,
-      '#rows' => $rows,
-      '#first_mir' => array_key_first($rows),
-      '#last_mir' => array_key_last($rows),
-      '#downloads' => [
-        'csv' => $downloadBase . '/mars-events.csv',
-        'json' => $downloadBase . '/mars-events.json',
-      ],
-      '#attached' => ['library' => ['utopian/astronomical_events']],
-    ];
-  }
-
-  /**
-   * Gets the path of the module's data folder, relative to the Drupal root.
-   *
-   * @return string
-   *   The path.
-   */
-  private function dataPath(): string {
-    return $this->moduleExtensionList->getPath('utopian') . '/data';
   }
 
   /**

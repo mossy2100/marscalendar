@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Datetime converter, calendar pages, and Mars clock for the Utopian Calendar.
+ * Blocks for the Utopian Calendar: tools, Mars clock, and book menu.
  */
 
 declare(strict_types=1);
@@ -26,8 +26,6 @@ function utopian_theme(): array {
       'variables' => [
         'columns' => [],
         'rows' => [],
-        'first_mir' => 0,
-        'last_mir' => 0,
         'downloads' => [],
       ],
     ],
@@ -54,4 +52,18 @@ function utopian_library_info_alter(array &$libraries, string $extension): void 
     'monthNames' => UtopianCalendar::monthNames(),
     'solNames' => UtopianCalendar::SOL_NAMES,
   ];
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for block templates.
+ *
+ * Gives the book menu block the same markup as a system menu block.
+ *
+ * @phpstan-param list<string> $suggestions
+ * @phpstan-param array<string, mixed> $variables
+ */
+function utopian_theme_suggestions_block_alter(array &$suggestions, array $variables): void {
+  if ($variables['elements']['#plugin_id'] === 'utopian_book_menu') {
+    array_unshift($suggestions, 'block__system_menu_block');
+  }
 }
