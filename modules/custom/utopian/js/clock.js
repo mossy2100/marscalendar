@@ -34,6 +34,18 @@
   });
 
   /**
+   * Get the angle of a position on the analog dial.
+   *
+   * The 0 digit is at the bottom, so the zode hand follows the Sun: straight up at noon, and straight down at midnight.
+   *
+   * @param {number} turns
+   *   How far round the dial the position is, clockwise from the 0 digit, as a fraction of a full turn.
+   * @return {number}
+   *   The angle in radians, clockwise from the top of the dial.
+   */
+  const dialAngle = (turns) => (turns + 0.5) * 2 * Math.PI;
+
+  /**
    * Get the style for a tick on the analog dial.
    *
    * @param {number} i
@@ -57,7 +69,7 @@
    * @param {CanvasRenderingContext2D} ctx
    *   The drawing context, with its origin at the centre of the dial.
    * @param {number} turns
-   *   How far round the hand points, as a fraction of a full turn (0 is the 0 digit, at the top).
+   *   How far round the hand points, as a fraction of a full turn (0 is the 0 digit, at the bottom).
    * @param {number} length
    *   The length of the hand from the centre.
    * @param {number} tail
@@ -69,7 +81,7 @@
    */
   const drawHand = (ctx, turns, length, tail, width, colour) => {
     ctx.save();
-    ctx.rotate(turns * 2 * Math.PI);
+    ctx.rotate(dialAngle(turns));
     ctx.beginPath();
     ctx.moveTo(0, tail);
     ctx.lineTo(0, -length);
@@ -83,8 +95,8 @@
   /**
    * Draw the analog dial.
    *
-   * The dial has the digits 0-9 around the outside and 100 ticks. Each hand goes round once per unit of the hand
-   * before it:
+   * The dial has 100 ticks, and the digits 0-9 around the outside, with 0 at the bottom. Each hand goes round once per
+   * unit of the hand before it:
    * - zode hand (red): once per sol, pointing at the current zode.
    * - mils hand (green): once per zode, so each digit is 10 mils.
    * - tals hand (blue): once per mil, so each digit is 10 tals.
@@ -118,7 +130,7 @@
       const outer = r - 5;
       const inner = outer - r * tick.length;
       ctx.save();
-      ctx.rotate((i / 100) * 2 * Math.PI);
+      ctx.rotate(dialAngle(i / 100));
       ctx.beginPath();
       ctx.moveTo(0, -inner);
       ctx.lineTo(0, -outer);
@@ -127,17 +139,23 @@
       ctx.restore();
     }
 
-    // Digits 0-9, upright, with 0 at the top.
+    // Digits 0-9, upright, with 0 at the bottom.
     ctx.fillStyle = DIAL_COLOURS.digits;
     ctx.font = `bold ${Math.round(r * 0.17)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let digit = 0; digit < 10; digit++) {
-      const angle = (digit / 10) * 2 * Math.PI;
+      const angle = dialAngle(digit / 10);
+      // Centre the visible shape of the digit, as the font's own alignment leaves digits slightly off centre.
+      const box = ctx.measureText(String(digit));
+      const offsetX =
+        (box.actualBoundingBoxLeft - box.actualBoundingBoxRight) / 2;
+      const offsetY =
+        (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2;
       ctx.fillText(
         String(digit),
-        Math.sin(angle) * r * 0.7,
-        -Math.cos(angle) * r * 0.7,
+        Math.sin(angle) * r * 0.74 + offsetX,
+        -Math.cos(angle) * r * 0.74 + offsetY,
       );
     }
 
