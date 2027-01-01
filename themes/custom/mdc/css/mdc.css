@@ -298,10 +298,25 @@ blockquote {
 /* Social icons and the IMRS book. */
 
 #social-icons {
-  display: grid;
-  grid-template-columns: repeat(4, 40px);
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 10px 0;
+}
+
+@media (min-width: 992px) {
+  #social-icons {
+    display: grid;
+    grid-template-columns: repeat(4, 40px);
+  }
+}
+
+@media (min-width: 1400px) {
+  #social-icons {
+    grid-template-columns: repeat(6, 40px);
+    column-gap: 0;
+    justify-content: space-between;
+  }
 }
 
 #social-icons p {
