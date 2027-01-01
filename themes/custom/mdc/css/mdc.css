@@ -97,13 +97,14 @@ blockquote {
   background-color: aliceblue;
 }
 
-.btn-primary {
+.btn-primary,
+.form-submit.btn-secondary {
   --bs-btn-bg: var(--mdc-red);
-  --bs-btn-border-color: var(--mdc-dark-red);
+  --bs-btn-border-color: var(--mdc-red);
   --bs-btn-hover-bg: var(--mdc-orange);
-  --bs-btn-hover-border-color: var(--mdc-dark-orange);
+  --bs-btn-hover-border-color: var(--mdc-orange);
   --bs-btn-active-bg: var(--mdc-orange);
-  --bs-btn-active-border-color: var(--mdc-dark-orange);
+  --bs-btn-active-border-color: var(--mdc-orange);
   --bs-btn-focus-shadow-rgb: 255, 136, 51;
 }
 
@@ -282,7 +283,7 @@ blockquote {
   height: 34px;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--mdc-dark-red);
+  border: 1px solid var(--mdc-red);
   border-radius: 0 4px 4px 0;
   background: var(--mdc-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") center / 16px no-repeat;
   color: transparent;
@@ -290,7 +291,7 @@ blockquote {
 
 .mdc-sidebar .search-block-form .form-submit:hover,
 .mdc-sidebar .search-block-form .form-submit:focus {
-  border-color: var(--mdc-dark-orange);
+  border-color: var(--mdc-orange);
   background-color: var(--mdc-orange);
 }
 
