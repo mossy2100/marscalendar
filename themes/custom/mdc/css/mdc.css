@@ -298,6 +298,9 @@ blockquote {
 /* Social icons and the IMRS book. */
 
 #social-icons {
+  display: grid;
+  grid-template-columns: repeat(4, 40px);
+  gap: 8px;
   margin: 10px 0;
 }
 
@@ -306,10 +309,9 @@ blockquote {
 }
 
 #social-icons a {
-  display: inline-block;
+  display: block;
   width: 40px;
   height: 40px;
-  margin: 4px 2px;
 }
 
 #social-icons img {
